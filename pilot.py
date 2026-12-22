@@ -1,13 +1,13 @@
 """Small reproducible pilot for OpenSSF BEAR inherited supply-chain risk.
 
 Uses only Python's standard library to query:
-- PyPI JSON API (latest version, GitHub source repo, direct runtime deps)
+- PyPI JSON API and npm Registry API (latest version, GitHub repo, direct runtime deps)
 - OpenSSF Scorecard REST API (overall score and lowest-scoring checks)
 - OSV REST API (known vulnerabilities for each exact package version)
 
 Outputs:
 - results.json (raw structured records)
-- REPORT.md (human-readable summary table and caveats)
+- REPORT.md (ecosystem comparison, summary tables, weak checks, and caveats)
 """
 
 from __future__ import annotations
@@ -20,27 +20,41 @@ import ssl
 import subprocess
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
 
-USER_AGENT = "bear-inherited-risk-pilot/0.1 (+https://github.com/Kepvion)"
+USER_AGENT = "bear-inherited-risk-pilot/0.2 (+https://github.com/Kepvion)"
 try:
     import certifi  # type: ignore[import-not-found]
 
     SSL_CONTEXT = ssl.create_default_context(cafile=certifi.where())
 except ImportError:
     SSL_CONTEXT = ssl.create_default_context()
-ROOT_PACKAGES = [
-    "requests",
-    "flask",
-    "fastapi",
-    "httpx",
-    "pytest",
-    "click",
-    "pydantic",
-    "sqlalchemy",
-]
+
+ECOSYSTEM_ROOTS: dict[str, list[str]] = {
+    "PyPI": [
+        "requests",
+        "flask",
+        "fastapi",
+        "httpx",
+        "pytest",
+        "click",
+        "pydantic",
+        "sqlalchemy",
+    ],
+    "npm": [
+        "express",
+        "lodash",
+        "axios",
+        "chalk",
+        "commander",
+        "react",
+        "zod",
+        "vitest",
+    ],
+}
 LOW_SCORE_THRESHOLD = 5.0
 GOOD_ROOT_THRESHOLD = 6.0
 
@@ -86,35 +100,45 @@ def fetch_json(url: str, payload: dict[str, Any] | None = None, timeout: int = 1
         return None
 
 
-def extract_github_repo(info: dict[str, Any]) -> str | None:
-    candidates: list[str] = []
-    project_urls = info.get("project_urls") or {}
-    for key in ("Source", "Source Code", "Repository", "GitHub", "Homepage", "Code"):
-        val = project_urls.get(key)
-        if isinstance(val, str):
-            candidates.append(val)
-    for val in project_urls.values():
-        if isinstance(val, str):
-            candidates.append(val)
-    if isinstance(info.get("home_page"), str):
-        candidates.append(info["home_page"])
-
-    for url in candidates:
+def extract_github_from_urls(urls: list[str]) -> str | None:
+    for url in urls:
+        if not isinstance(url, str):
+            continue
         m = GITHUB_RE.search(url)
         if m:
-            owner, repo = m.group(1), m.group(2)
-            return f"github.com/{owner}/{repo}"
+            return f"github.com/{m.group(1)}/{m.group(2)}"
     return None
 
 
-def parse_direct_deps(requires_dist: list[str] | None) -> list[str]:
-    """Return unique direct runtime dependency names (excluding extras-only deps)."""
+def extract_pypi_github(info: dict[str, Any]) -> str | None:
+    project_urls = info.get("project_urls") or {}
+    candidates = [project_urls.get(k, "") for k in ("Source", "Source Code", "Repository", "GitHub", "Homepage", "Code")]
+    candidates.extend(project_urls.values())
+    candidates.append(info.get("home_page") or "")
+    return extract_github_from_urls(candidates)
+
+
+def extract_npm_github(meta: dict[str, Any]) -> str | None:
+    repo = meta.get("repository")
+    candidates: list[str] = []
+    if isinstance(repo, dict) and isinstance(repo.get("url"), str):
+        candidates.append(repo["url"])
+    elif isinstance(repo, str):
+        candidates.append(repo)
+    if isinstance(meta.get("homepage"), str):
+        candidates.append(meta["homepage"])
+    if isinstance(meta.get("bugs"), dict) and isinstance(meta["bugs"].get("url"), str):
+        candidates.append(meta["bugs"]["url"])
+    return extract_github_from_urls(candidates)
+
+
+def parse_pypi_direct_deps(requires_dist: list[str] | None) -> list[str]:
+    """Return unique direct PyPI runtime dependency names (excluding extras-only deps)."""
     if not requires_dist:
         return []
     seen: set[str] = set()
     out: list[str] = []
     for req in requires_dist:
-        # Skip optional extras (e.g. "; extra == 'socks'")
         if ";" in req and "extra ==" in req.split(";", 1)[1]:
             continue
         m = DEP_NAME_RE.match(req)
@@ -133,7 +157,7 @@ def fetch_scorecard(repo: str | None, cache: dict[str, dict[str, Any] | None]) -
     if repo in cache:
         return cache[repo]
     data = fetch_json(f"https://api.securityscorecards.dev/projects/{repo}")
-    time.sleep(0.1)
+    time.sleep(0.08)
     if not data or "score" not in data:
         cache[repo] = None
         return None
@@ -149,104 +173,129 @@ def fetch_scorecard(repo: str | None, cache: dict[str, dict[str, Any] | None]) -
     return result
 
 
-def fetch_osv_count(package: str, version: str) -> list[str]:
+def fetch_osv_ids(package: str, version: str, ecosystem: str) -> list[str]:
     data = fetch_json(
         "https://api.osv.dev/v1/query",
-        payload={"version": version, "package": {"name": package, "ecosystem": "PyPI"}},
+        payload={"version": version, "package": {"name": package, "ecosystem": ecosystem}},
     )
     time.sleep(0.05)
     if not data:
         return []
-    vulns = data.get("vulns") or []
-    return [v.get("id", "UNKNOWN") for v in vulns]
+    return [v.get("id", "UNKNOWN") for v in (data.get("vulns") or [])]
 
 
 def run_pilot() -> tuple[dict[str, Any], str]:
     run_date = dt.date.today().isoformat()
-    pypi_cache: dict[str, dict[str, Any] | None] = {}
+    pkg_cache: dict[tuple[str, str], dict[str, Any] | None] = {}
     scorecard_cache: dict[str, dict[str, Any] | None] = {}
 
-    def get_pypi(pkg: str) -> dict[str, Any] | None:
-        key = pkg.lower().replace("_", "-")
-        if key not in pypi_cache:
-            pypi_cache[key] = fetch_json(f"https://pypi.org/pypi/{key}/json")
+    def get_pkg_meta(ecosystem: str, pkg: str) -> tuple[str, str | None, list[str]] | None:
+        norm = pkg.lower().replace("_", "-") if ecosystem == "PyPI" else pkg
+        key = (ecosystem, norm)
+        if key not in pkg_cache:
+            if ecosystem == "PyPI":
+                pkg_cache[key] = fetch_json(f"https://pypi.org/pypi/{norm}/json")
+            else:
+                encoded = urllib.parse.quote(norm, safe="")
+                pkg_cache[key] = fetch_json(f"https://registry.npmjs.org/{encoded}/latest")
             time.sleep(0.05)
-        return pypi_cache[key]
+        raw = pkg_cache[key]
+        if not raw:
+            return None
+        if ecosystem == "PyPI":
+            info = raw.get("info")
+            if not info:
+                return None
+            return info["version"], extract_pypi_github(info), parse_pypi_direct_deps(info.get("requires_dist"))
+        if "version" not in raw:
+            return None
+        deps = sorted((raw.get("dependencies") or {}).keys())
+        return raw["version"], extract_npm_github(raw), deps
 
-    roots: list[dict[str, Any]] = []
+    ecosystems_out: dict[str, dict[str, Any]] = {}
     weak_check_counts: dict[str, int] = {}
     shared_low_deps: dict[str, list[str]] = {}
 
-    for root_name in ROOT_PACKAGES:
-        print(f"Checking root: {root_name} ...")
-        meta = get_pypi(root_name)
-        if not meta or "info" not in meta:
-            roots.append({"package": root_name, "status": "pypi_missing"})
-            continue
-        info = meta["info"]
-        version = info["version"]
-        repo = extract_github_repo(info)
-        sc = fetch_scorecard(repo, scorecard_cache)
-        vulns = fetch_osv_count(root_name, version)
-        if sc:
-            for chk in sc["weak_checks"]:
-                weak_check_counts[chk] = weak_check_counts.get(chk, 0) + 1
-
-        dep_names = parse_direct_deps(info.get("requires_dist"))
-        deps: list[dict[str, Any]] = []
-        for dep in dep_names:
-            dmeta = get_pypi(dep)
-            if not dmeta or "info" not in dmeta:
-                deps.append({"package": dep, "status": "pypi_missing"})
+    for ecosystem, root_names in ECOSYSTEM_ROOTS.items():
+        roots: list[dict[str, Any]] = []
+        for root_name in root_names:
+            print(f"[{ecosystem}] Checking root: {root_name} ...")
+            parsed = get_pkg_meta(ecosystem, root_name)
+            if not parsed:
+                roots.append({"package": root_name, "ecosystem": ecosystem, "status": "registry_missing"})
                 continue
-            dinfo = dmeta["info"]
-            dver = dinfo["version"]
-            drepo = extract_github_repo(dinfo)
-            dsc = fetch_scorecard(drepo, scorecard_cache)
-            dvulns = fetch_osv_count(dep, dver)
-            if dsc:
-                for chk in dsc["weak_checks"]:
+            version, repo, dep_names = parsed
+            sc = fetch_scorecard(repo, scorecard_cache)
+            vulns = fetch_osv_ids(root_name, version, ecosystem)
+            if sc:
+                for chk in sc["weak_checks"]:
                     weak_check_counts[chk] = weak_check_counts.get(chk, 0) + 1
-                if dsc["score"] < LOW_SCORE_THRESHOLD:
-                    shared_low_deps.setdefault(dep, []).append(root_name)
-            deps.append(
+
+            deps: list[dict[str, Any]] = []
+            for dep in dep_names:
+                dparsed = get_pkg_meta(ecosystem, dep)
+                if not dparsed:
+                    deps.append({"package": dep, "status": "registry_missing"})
+                    continue
+                dver, drepo, _ = dparsed
+                dsc = fetch_scorecard(drepo, scorecard_cache)
+                dvulns = fetch_osv_ids(dep, dver, ecosystem)
+                if dsc:
+                    for chk in dsc["weak_checks"]:
+                        weak_check_counts[chk] = weak_check_counts.get(chk, 0) + 1
+                    if dsc["score"] < LOW_SCORE_THRESHOLD:
+                        shared_low_deps.setdefault(f"{ecosystem}:{dep}", []).append(root_name)
+                deps.append(
+                    {
+                        "package": dep,
+                        "version": dver,
+                        "repo": drepo,
+                        "score": dsc["score"] if dsc else None,
+                        "scorecard_date": dsc["date"] if dsc else None,
+                        "scorecard_version": dsc["scorecard_version"] if dsc else None,
+                        "weak_checks": dsc["weak_checks"] if dsc else [],
+                        "osv_vulns": dvulns,
+                        "status": "scored" if dsc else ("no_repo_mapping" if not drepo else "no_scorecard"),
+                    }
+                )
+
+            low_deps = [d for d in deps if d.get("score") is not None and d["score"] < LOW_SCORE_THRESHOLD]
+            vuln_deps = [d for d in deps if d.get("osv_vulns")]
+            roots.append(
                 {
-                    "package": dep,
-                    "version": dver,
-                    "repo": drepo,
-                    "score": dsc["score"] if dsc else None,
-                    "scorecard_date": dsc["date"] if dsc else None,
-                    "scorecard_version": dsc["scorecard_version"] if dsc else None,
-                    "weak_checks": dsc["weak_checks"] if dsc else [],
-                    "osv_vulns": dvulns,
-                    "status": "scored" if dsc else ("no_repo_mapping" if not drepo else "no_scorecard"),
+                    "package": root_name,
+                    "ecosystem": ecosystem,
+                    "version": version,
+                    "repo": repo,
+                    "score": sc["score"] if sc else None,
+                    "scorecard_date": sc["date"] if sc else None,
+                    "scorecard_version": sc["scorecard_version"] if sc else None,
+                    "weak_checks": sc["weak_checks"] if sc else [],
+                    "osv_vulns": vulns,
+                    "status": "scored" if sc else ("no_repo_mapping" if not repo else "no_scorecard"),
+                    "direct_dep_count": len(deps),
+                    "low_score_dep_count": len(low_deps),
+                    "vuln_dep_count": len(vuln_deps),
+                    "missing_score_dep_count": sum(1 for d in deps if d.get("score") is None),
+                    "dependencies": deps,
                 }
             )
 
-        low_deps = [d for d in deps if d.get("score") is not None and d["score"] < LOW_SCORE_THRESHOLD]
-        vuln_deps = [d for d in deps if d.get("osv_vulns")]
-        roots.append(
-            {
-                "package": root_name,
-                "version": version,
-                "repo": repo,
-                "score": sc["score"] if sc else None,
-                "scorecard_date": sc["date"] if sc else None,
-                "scorecard_version": sc["scorecard_version"] if sc else None,
-                "weak_checks": sc["weak_checks"] if sc else [],
-                "osv_vulns": vulns,
-                "status": "scored" if sc else ("no_repo_mapping" if not repo else "no_scorecard"),
-                "direct_dep_count": len(deps),
-                "low_score_dep_count": len(low_deps),
-                "vuln_dep_count": len(vuln_deps),
-                "missing_score_dep_count": sum(1 for d in deps if d.get("score") is None),
-                "dependencies": deps,
-            }
-        )
+        good_roots = [r for r in roots if r.get("score") is not None and r["score"] >= GOOD_ROOT_THRESHOLD]
+        good_with_low = [r for r in good_roots if r["low_score_dep_count"] > 0]
+        total_pairs = sum(r.get("direct_dep_count", 0) for r in roots)
+        missing_pairs = sum(r.get("missing_score_dep_count", 0) for r in roots)
+        ecosystems_out[ecosystem] = {
+            "roots_total": len(root_names),
+            "roots_scored": sum(1 for r in roots if r.get("score") is not None),
+            "good_roots_count": len(good_roots),
+            "good_roots_with_low_dep_count": len(good_with_low),
+            "total_direct_dep_pairs": total_pairs,
+            "missing_score_dep_pairs": missing_pairs,
+            "roots": roots,
+        }
 
-    good_roots = [r for r in roots if r.get("score") is not None and r["score"] >= GOOD_ROOT_THRESHOLD]
-    good_roots_with_low_dep = [r for r in good_roots if r["low_score_dep_count"] > 0]
-    top_weak_checks = sorted(weak_check_counts.items(), key=lambda kv: (-kv[1], kv[0]))[:8]
+    top_weak_checks = sorted(weak_check_counts.items(), key=lambda kv: (-kv[1], kv[0]))[:10]
     repeated_low_deps = sorted(
         [(dep, sorted(set(rs))) for dep, rs in shared_low_deps.items() if len(set(rs)) >= 2],
         key=lambda kv: (-len(kv[1]), kv[0]),
@@ -256,80 +305,94 @@ def run_pilot() -> tuple[dict[str, Any], str]:
         "run_date": run_date,
         "good_root_threshold": GOOD_ROOT_THRESHOLD,
         "low_dep_threshold": LOW_SCORE_THRESHOLD,
-        "roots_total": len(ROOT_PACKAGES),
-        "roots_scored": sum(1 for r in roots if r.get("score") is not None),
-        "good_roots_count": len(good_roots),
-        "good_roots_with_low_dep_count": len(good_roots_with_low_dep),
-        "total_direct_dep_pairs": sum(r.get("direct_dep_count", 0) for r in roots),
-        "missing_score_dep_pairs": sum(r.get("missing_score_dep_count", 0) for r in roots),
+        "ecosystems": ecosystems_out,
         "top_weak_checks": top_weak_checks,
         "repeated_low_deps": repeated_low_deps,
-        "roots": roots,
     }
 
     lines = [
-        "# BEAR Inherited Supply-Chain Risk Mini-Pilot (PyPI)",
+        "# BEAR Inherited Supply-Chain Risk Mini-Pilot (PyPI vs npm)",
         "",
         f"- **Run date:** {run_date}",
-        f"- **Roots:** {len(ROOT_PACKAGES)} popular PyPI packages (latest release, depth 1 runtime deps via PyPI `requires_dist`)",
+        "- **Sample:** 8 popular PyPI roots + 8 popular npm roots (latest release, depth 1 runtime deps)",
         f"- **Thresholds used:** good root >= `{GOOD_ROOT_THRESHOLD}`, low-scoring dependency < `{LOW_SCORE_THRESHOLD}`",
-        "- **Data sources:** PyPI JSON API, OpenSSF Scorecard REST API (`api.securityscorecards.dev`), OSV REST API (`api.osv.dev`)",
+        "- **Data sources:** PyPI JSON API, npm Registry API, OpenSSF Scorecard REST API (`api.securityscorecards.dev`), OSV REST API (`api.osv.dev`)",
         "",
-        "## Root Summary Table",
+        "## Ecosystem Comparison (PyPI vs npm)",
         "",
-        "| Root | Version | Root Score | Root OSV Vulns | Direct Deps | Low-Score Deps (<5.0) | Vuln Deps | Missing Score |",
-        "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Ecosystem | Roots Scored | Good Roots (>=6.0) w/ Low Dep (<5.0) | Direct Dep Pairs | Missing Dep Scorecard |",
+        "| :--- | ---: | ---: | ---: | ---: |",
     ]
-    for r in roots:
-        score_str = f"{r['score']:.1f}" if r.get("score") is not None else f"N/A ({r['status']})"
+    for eco, edata in ecosystems_out.items():
+        tot = edata["total_direct_dep_pairs"]
+        miss = edata["missing_score_dep_pairs"]
+        pct = f"{(miss / tot * 100):.0f}%" if tot else "0%"
         lines.append(
-            f"| `{r['package']}` | `{r.get('version', '?')}` | {score_str} | {len(r.get('osv_vulns', []))} "
-            f"| {r.get('direct_dep_count', 0)} | {r.get('low_score_dep_count', 0)} "
-            f"| {r.get('vuln_dep_count', 0)} | {r.get('missing_score_dep_count', 0)} |"
+            f"| **{eco}** | {edata['roots_scored']}/{edata['roots_total']} "
+            f"| {edata['good_roots_with_low_dep_count']}/{edata['good_roots_count']} "
+            f"| {tot} | {miss}/{tot} ({pct}) |"
         )
+
+    for eco, edata in ecosystems_out.items():
+        lines += [
+            "",
+            f"## {eco} Roots Summary",
+            "",
+            "| Root | Version | Root Score | Root OSV Vulns | Direct Deps | Low-Score Deps (<5.0) | Vuln Deps | Missing Score |",
+            "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ]
+        for r in edata["roots"]:
+            score_str = f"{r['score']:.1f}" if r.get("score") is not None else f"N/A ({r['status']})"
+            lines.append(
+                f"| `{r['package']}` | `{r.get('version', '?')}` | {score_str} | {len(r.get('osv_vulns', []))} "
+                f"| {r.get('direct_dep_count', 0)} | {r.get('low_score_dep_count', 0)} "
+                f"| {r.get('vuln_dep_count', 0)} | {r.get('missing_score_dep_count', 0)} |"
+            )
 
     lines += [
         "",
-        "## Quick Findings",
+        "## Most Frequent Weak Checks (< 5/10 across scored roots + deps)",
         "",
-        f"1. **Hidden dependency risk:** **{len(good_roots_with_low_dep)} of {len(good_roots)}** roots scoring `>= {GOOD_ROOT_THRESHOLD}` have at least one direct runtime dependency scoring `< {LOW_SCORE_THRESHOLD}`.",
-        f"2. **Coverage / missing data:** **{summary['missing_score_dep_pairs']} of {summary['total_direct_dep_pairs']}** root-dependency pairs had no Scorecard result returned by the public API.",
-        "3. **Most frequent weak checks (< 5/10 across scored roots + deps):**",
     ]
     for chk, cnt in top_weak_checks:
-        lines.append(f"   - `{chk}`: {cnt}")
+        lines.append(f"- `{chk}`: {cnt}")
 
-    lines.append("4. **Shared low-scoring dependencies (used by 2+ roots in this sample):**")
+    lines += [
+        "",
+        "## Shared Low-Scoring Dependencies (used by 2+ roots)",
+        "",
+    ]
     if repeated_low_deps:
         for dep, rs in repeated_low_deps:
-            lines.append(f"   - `{dep}` -> used by {', '.join(f'`{x}`' for x in rs)}")
+            lines.append(f"- `{dep}` -> used by {', '.join(f'`{x}`' for x in rs)}")
     else:
-        lines.append("   - None in this 8-package depth-1 sample.")
+        lines.append("- None in this 16-package depth-1 sample.")
 
     lines += [
         "",
         "## Low-Scoring Direct Dependencies Detail",
         "",
-        "| Root | Dependency | Version | Dep Score | Dep OSV Vulns | Repo |",
-        "| :--- | :--- | :--- | ---: | ---: | :--- |",
+        "| Ecosystem | Root | Dependency | Version | Dep Score | Dep OSV Vulns | Repo |",
+        "| :--- | :--- | :--- | :--- | ---: | ---: | :--- |",
     ]
     low_rows = 0
-    for r in roots:
-        for d in r.get("dependencies", []):
-            if d.get("score") is not None and d["score"] < LOW_SCORE_THRESHOLD:
-                low_rows += 1
-                lines.append(
-                    f"| `{r['package']}` | `{d['package']}` | `{d['version']}` | {d['score']:.1f} | {len(d['osv_vulns'])} | `{d['repo']}` |"
-                )
+    for eco, edata in ecosystems_out.items():
+        for r in edata["roots"]:
+            for d in r.get("dependencies", []):
+                if d.get("score") is not None and d["score"] < LOW_SCORE_THRESHOLD:
+                    low_rows += 1
+                    lines.append(
+                        f"| {eco} | `{r['package']}` | `{d['package']}` | `{d['version']}` | {d['score']:.1f} | {len(d['osv_vulns'])} | `{d['repo']}` |"
+                    )
     if low_rows == 0:
-        lines.append("| (none) | - | - | - | - | - |")
+        lines.append("| - | (none) | - | - | - | - | - |")
 
     lines += [
         "",
         "## Honest Limitations",
         "",
-        "- **Small hand-picked sample:** 8 popular PyPI packages only — not representative of the full PyPI ecosystem.",
-        "- **Depth 1 only:** Only direct non-extra dependencies from PyPI `requires_dist` were checked (no transitive tree, no Syft/GUAC graph yet).",
+        "- **Small hand-picked sample:** 16 popular packages (8 PyPI + 8 npm) only — not representative of full ecosystems.",
+        "- **Depth 1 only:** Only direct runtime dependencies were checked (no transitive tree, no Syft/GUAC graph yet).",
         "- **Latest release only:** Latest releases often have 0 public OSV advisories compared to older pinned versions in production.",
         "- **Public API snapshots:** OpenSSF Scorecard REST API results reflect the most recent cached scan per repo, which may vary by date/version.",
         "",

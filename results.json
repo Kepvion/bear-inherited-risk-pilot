@@ -1,113 +1,441 @@
 {
-  "run_date": "2026-12-21",
+  "run_date": "2026-12-22",
   "good_root_threshold": 6.0,
   "low_dep_threshold": 5.0,
-  "roots_total": 8,
-  "roots_scored": 7,
-  "good_roots_count": 5,
-  "good_roots_with_low_dep_count": 1,
-  "total_direct_dep_pairs": 34,
-  "missing_score_dep_pairs": 6,
-  "top_weak_checks": [
-    [
-      "CII-Best-Practices",
-      32
-    ],
-    [
-      "SAST",
-      28
-    ],
-    [
-      "Branch-Protection",
-      19
-    ],
-    [
-      "Token-Permissions",
-      13
-    ],
-    [
-      "Code-Review",
-      12
-    ],
-    [
-      "Fuzzing",
-      11
-    ],
-    [
-      "Pinned-Dependencies",
-      11
-    ],
-    [
-      "Security-Policy",
-      7
-    ]
-  ],
-  "repeated_low_deps": [],
-  "roots": [
-    {
-      "package": "requests",
-      "version": "2.34.2",
-      "repo": "github.com/psf/requests",
-      "score": 7.7,
-      "scorecard_date": "2026-11-30",
-      "scorecard_version": "v5.7.0",
-      "weak_checks": [
-        "CII-Best-Practices",
-        "Maintained",
-        "Signed-Releases"
-      ],
-      "osv_vulns": [],
-      "status": "scored",
-      "direct_dep_count": 4,
-      "low_score_dep_count": 0,
-      "vuln_dep_count": 0,
-      "missing_score_dep_count": 0,
-      "dependencies": [
+  "ecosystems": {
+    "PyPI": {
+      "roots_total": 8,
+      "roots_scored": 7,
+      "good_roots_count": 5,
+      "good_roots_with_low_dep_count": 1,
+      "total_direct_dep_pairs": 34,
+      "missing_score_dep_pairs": 6,
+      "roots": [
         {
-          "package": "charset-normalizer",
-          "version": "3.5.3",
-          "repo": "github.com/jawah/charset_normalizer",
-          "score": 9,
-          "scorecard_date": "2026-12-15T07:29:57Z",
-          "scorecard_version": "v5.3.0",
-          "weak_checks": [
-            "Code-Review"
-          ],
-          "osv_vulns": [],
-          "status": "scored"
-        },
-        {
-          "package": "idna",
-          "version": "3.22",
-          "repo": "github.com/kjd/idna",
-          "score": 8.7,
-          "scorecard_date": "2026-12-17T03:38:45Z",
-          "scorecard_version": "v5.3.0",
-          "weak_checks": [
-            "CII-Best-Practices",
-            "Code-Review"
-          ],
-          "osv_vulns": [],
-          "status": "scored"
-        },
-        {
-          "package": "urllib3",
-          "version": "2.8.1",
-          "repo": "github.com/urllib3/urllib3",
-          "score": 8.8,
-          "scorecard_date": "2026-12-20T04:42:14Z",
+          "package": "requests",
+          "ecosystem": "PyPI",
+          "version": "2.34.2",
+          "repo": "github.com/psf/requests",
+          "score": 7.7,
+          "scorecard_date": "2026-11-30",
           "scorecard_version": "v5.7.0",
           "weak_checks": [
+            "CII-Best-Practices",
+            "Maintained",
             "Signed-Releases"
           ],
           "osv_vulns": [],
-          "status": "scored"
+          "status": "scored",
+          "direct_dep_count": 4,
+          "low_score_dep_count": 0,
+          "vuln_dep_count": 0,
+          "missing_score_dep_count": 0,
+          "dependencies": [
+            {
+              "package": "charset-normalizer",
+              "version": "3.5.3",
+              "repo": "github.com/jawah/charset_normalizer",
+              "score": 9,
+              "scorecard_date": "2026-12-22T07:24:01Z",
+              "scorecard_version": "v5.3.0",
+              "weak_checks": [
+                "Code-Review"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "idna",
+              "version": "3.22",
+              "repo": "github.com/kjd/idna",
+              "score": 8.7,
+              "scorecard_date": "2026-12-17T03:38:45Z",
+              "scorecard_version": "v5.3.0",
+              "weak_checks": [
+                "CII-Best-Practices",
+                "Code-Review"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "urllib3",
+              "version": "2.8.1",
+              "repo": "github.com/urllib3/urllib3",
+              "score": 8.8,
+              "scorecard_date": "2026-12-20T04:42:14Z",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Signed-Releases"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "certifi",
+              "version": "2026.11.20",
+              "repo": "github.com/certifi/python-certifi",
+              "score": 6.7,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Fuzzing",
+                "SAST"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            }
+          ]
         },
         {
-          "package": "certifi",
-          "version": "2026.11.20",
-          "repo": "github.com/certifi/python-certifi",
-          "score": 6.7,
+          "package": "flask",
+          "ecosystem": "PyPI",
+          "version": "3.1.3",
+          "repo": "github.com/pallets/flask",
+          "score": 7.1,
+          "scorecard_date": "2026-11-30",
+          "scorecard_version": "v5.7.0",
+          "weak_checks": [
+            "Branch-Protection",
+            "CII-Best-Practices",
+            "Code-Review",
+            "SAST"
+          ],
+          "osv_vulns": [],
+          "status": "scored",
+          "direct_dep_count": 7,
+          "low_score_dep_count": 0,
+          "vuln_dep_count": 0,
+          "missing_score_dep_count": 1,
+          "dependencies": [
+            {
+              "package": "blinker",
+              "version": "1.9.0",
+              "repo": "github.com/pallets-eco/blinker",
+              "score": null,
+              "scorecard_date": null,
+              "scorecard_version": null,
+              "weak_checks": [],
+              "osv_vulns": [],
+              "status": "no_scorecard"
+            },
+            {
+              "package": "click",
+              "version": "8.5.1",
+              "repo": "github.com/pallets/click",
+              "score": 7.3,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "SAST",
+                "Signed-Releases"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "importlib-metadata",
+              "version": "10.2.0",
+              "repo": "github.com/python/importlib_metadata",
+              "score": 5.5,
+              "scorecard_date": "2026-11-16",
+              "scorecard_version": "v5.6.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Code-Review",
+                "License",
+                "Pinned-Dependencies",
+                "SAST"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "itsdangerous",
+              "version": "2.2.0",
+              "repo": "github.com/pallets/itsdangerous",
+              "score": 5.4,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Code-Review",
+                "Maintained",
+                "SAST",
+                "Token-Permissions"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "jinja2",
+              "version": "3.1.6",
+              "repo": "github.com/pallets/jinja",
+              "score": 5.9,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Code-Review",
+                "SAST",
+                "Token-Permissions"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "markupsafe",
+              "version": "3.0.4",
+              "repo": "github.com/pallets/markupsafe",
+              "score": 7.3,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Code-Review",
+                "SAST"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "werkzeug",
+              "version": "3.1.9",
+              "repo": "github.com/pallets/werkzeug",
+              "score": 6,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing",
+                "SAST",
+                "Signed-Releases"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            }
+          ]
+        },
+        {
+          "package": "fastapi",
+          "ecosystem": "PyPI",
+          "version": "0.168.4",
+          "repo": "github.com/fastapi/fastapi",
+          "score": null,
+          "scorecard_date": null,
+          "scorecard_version": null,
+          "weak_checks": [],
+          "osv_vulns": [],
+          "status": "no_scorecard",
+          "direct_dep_count": 7,
+          "low_score_dep_count": 0,
+          "vuln_dep_count": 0,
+          "missing_score_dep_count": 3,
+          "dependencies": [
+            {
+              "package": "starlette",
+              "version": "1.11.2",
+              "repo": "github.com/Kludex/starlette",
+              "score": null,
+              "scorecard_date": null,
+              "scorecard_version": null,
+              "weak_checks": [],
+              "osv_vulns": [],
+              "status": "no_scorecard"
+            },
+            {
+              "package": "anyio",
+              "version": "4.16.0",
+              "repo": "github.com/agronholm/anyio",
+              "score": 5.4,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "CII-Best-Practices",
+                "Fuzzing",
+                "Pinned-Dependencies",
+                "SAST",
+                "Security-Policy",
+                "Token-Permissions"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "pydantic",
+              "version": "2.14.4",
+              "repo": "github.com/pydantic/pydantic",
+              "score": 6.8,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "SAST",
+                "Token-Permissions"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "typing-extensions",
+              "version": "4.16.0",
+              "repo": "github.com/python/typing_extensions",
+              "score": 8.7,
+              "scorecard_date": "2026-11-23",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "CII-Best-Practices",
+                "SAST"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "typing-inspection",
+              "version": "0.4.5",
+              "repo": "github.com/pydantic/typing-inspection",
+              "score": null,
+              "scorecard_date": null,
+              "scorecard_version": null,
+              "weak_checks": [],
+              "osv_vulns": [],
+              "status": "no_scorecard"
+            },
+            {
+              "package": "annotated-doc",
+              "version": "0.0.7",
+              "repo": "github.com/fastapi/annotated-doc",
+              "score": null,
+              "scorecard_date": null,
+              "scorecard_version": null,
+              "weak_checks": [],
+              "osv_vulns": [],
+              "status": "no_scorecard"
+            },
+            {
+              "package": "opentelemetry-api",
+              "version": "1.46.2",
+              "repo": "github.com/open-telemetry/opentelemetry-python",
+              "score": 8,
+              "scorecard_date": "2026-12-22T16:00:01Z",
+              "scorecard_version": "v5.5.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "Fuzzing",
+                "Vulnerabilities"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            }
+          ]
+        },
+        {
+          "package": "httpx",
+          "ecosystem": "PyPI",
+          "version": "0.29.0",
+          "repo": "github.com/encode/httpx",
+          "score": 5.7,
+          "scorecard_date": "2026-12-14",
+          "scorecard_version": "v5.7.0",
+          "weak_checks": [
+            "CII-Best-Practices",
+            "Pinned-Dependencies",
+            "SAST",
+            "Security-Policy",
+            "Token-Permissions"
+          ],
+          "osv_vulns": [],
+          "status": "scored",
+          "direct_dep_count": 4,
+          "low_score_dep_count": 1,
+          "vuln_dep_count": 0,
+          "missing_score_dep_count": 0,
+          "dependencies": [
+            {
+              "package": "anyio",
+              "version": "4.16.0",
+              "repo": "github.com/agronholm/anyio",
+              "score": 5.4,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "CII-Best-Practices",
+                "Fuzzing",
+                "Pinned-Dependencies",
+                "SAST",
+                "Security-Policy",
+                "Token-Permissions"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "certifi",
+              "version": "2026.11.20",
+              "repo": "github.com/certifi/python-certifi",
+              "score": 6.7,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Fuzzing",
+                "SAST"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "httpcore",
+              "version": "1.0.9",
+              "repo": "github.com/encode/httpcore",
+              "score": 4.7,
+              "scorecard_date": "2026-12-14",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "CII-Best-Practices",
+                "Maintained",
+                "Pinned-Dependencies",
+                "SAST",
+                "Security-Policy",
+                "Token-Permissions"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "idna",
+              "version": "3.22",
+              "repo": "github.com/kjd/idna",
+              "score": 8.7,
+              "scorecard_date": "2026-12-17T03:38:45Z",
+              "scorecard_version": "v5.3.0",
+              "weak_checks": [
+                "CII-Best-Practices",
+                "Code-Review"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            }
+          ]
+        },
+        {
+          "package": "pytest",
+          "ecosystem": "PyPI",
+          "version": "9.2.0",
+          "repo": "github.com/pytest-dev/pytest",
+          "score": 7.9,
           "scorecard_date": "2026-11-30",
           "scorecard_version": "v5.7.0",
           "weak_checks": [
@@ -117,43 +445,131 @@
             "SAST"
           ],
           "osv_vulns": [],
-          "status": "scored"
-        }
-      ]
-    },
-    {
-      "package": "flask",
-      "version": "3.1.3",
-      "repo": "github.com/pallets/flask",
-      "score": 7.1,
-      "scorecard_date": "2026-11-30",
-      "scorecard_version": "v5.7.0",
-      "weak_checks": [
-        "Branch-Protection",
-        "CII-Best-Practices",
-        "Code-Review",
-        "SAST"
-      ],
-      "osv_vulns": [],
-      "status": "scored",
-      "direct_dep_count": 7,
-      "low_score_dep_count": 0,
-      "vuln_dep_count": 0,
-      "missing_score_dep_count": 1,
-      "dependencies": [
-        {
-          "package": "blinker",
-          "version": "1.9.0",
-          "repo": "github.com/pallets-eco/blinker",
-          "score": null,
-          "scorecard_date": null,
-          "scorecard_version": null,
-          "weak_checks": [],
-          "osv_vulns": [],
-          "status": "no_scorecard"
+          "status": "scored",
+          "direct_dep_count": 7,
+          "low_score_dep_count": 1,
+          "vuln_dep_count": 0,
+          "missing_score_dep_count": 1,
+          "dependencies": [
+            {
+              "package": "colorama",
+              "version": "0.4.6",
+              "repo": "github.com/tartley/colorama",
+              "score": 4.1,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Fuzzing",
+                "Maintained",
+                "Pinned-Dependencies",
+                "SAST",
+                "Token-Permissions"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "exceptiongroup",
+              "version": "1.3.2",
+              "repo": "github.com/agronholm/exceptiongroup",
+              "score": 5.1,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing",
+                "Pinned-Dependencies",
+                "SAST",
+                "Token-Permissions"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "iniconfig",
+              "version": "2.3.1",
+              "repo": "github.com/pytest-dev/iniconfig",
+              "score": null,
+              "scorecard_date": null,
+              "scorecard_version": null,
+              "weak_checks": [],
+              "osv_vulns": [],
+              "status": "no_scorecard"
+            },
+            {
+              "package": "packaging",
+              "version": "26.4",
+              "repo": "github.com/pypa/packaging",
+              "score": 8.8,
+              "scorecard_date": "2026-11-09",
+              "scorecard_version": "v5.6.0",
+              "weak_checks": [
+                "Binary-Artifacts",
+                "CII-Best-Practices"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "pluggy",
+              "version": "1.7.0",
+              "repo": "github.com/pytest-dev/pluggy",
+              "score": 7.4,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Fuzzing",
+                "SAST"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "pygments",
+              "version": "2.21.1",
+              "repo": "github.com/pygments/pygments",
+              "score": 5.2,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Maintained",
+                "Pinned-Dependencies",
+                "SAST",
+                "Security-Policy"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "tomli",
+              "version": "2.5.0",
+              "repo": "github.com/hukkin/tomli",
+              "score": 7,
+              "scorecard_date": "2026-10-19",
+              "scorecard_version": "v5.6.0",
+              "weak_checks": [
+                "CII-Best-Practices",
+                "Code-Review",
+                "Pinned-Dependencies",
+                "SAST",
+                "Security-Policy"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            }
+          ]
         },
         {
           "package": "click",
+          "ecosystem": "PyPI",
           "version": "8.5.1",
           "repo": "github.com/pallets/click",
           "score": 7.3,
@@ -166,143 +582,16 @@
             "Signed-Releases"
           ],
           "osv_vulns": [],
-          "status": "scored"
-        },
-        {
-          "package": "importlib-metadata",
-          "version": "10.2.0",
-          "repo": "github.com/python/importlib_metadata",
-          "score": 5.5,
-          "scorecard_date": "2026-11-16",
-          "scorecard_version": "v5.6.0",
-          "weak_checks": [
-            "Branch-Protection",
-            "CII-Best-Practices",
-            "Code-Review",
-            "License",
-            "Pinned-Dependencies",
-            "SAST"
-          ],
-          "osv_vulns": [],
-          "status": "scored"
-        },
-        {
-          "package": "itsdangerous",
-          "version": "2.2.0",
-          "repo": "github.com/pallets/itsdangerous",
-          "score": 5.4,
-          "scorecard_date": "2026-11-30",
-          "scorecard_version": "v5.7.0",
-          "weak_checks": [
-            "Branch-Protection",
-            "CII-Best-Practices",
-            "Code-Review",
-            "Maintained",
-            "SAST",
-            "Token-Permissions"
-          ],
-          "osv_vulns": [],
-          "status": "scored"
-        },
-        {
-          "package": "jinja2",
-          "version": "3.1.6",
-          "repo": "github.com/pallets/jinja",
-          "score": 5.9,
-          "scorecard_date": "2026-11-30",
-          "scorecard_version": "v5.7.0",
-          "weak_checks": [
-            "Branch-Protection",
-            "CII-Best-Practices",
-            "Code-Review",
-            "SAST",
-            "Token-Permissions"
-          ],
-          "osv_vulns": [],
-          "status": "scored"
-        },
-        {
-          "package": "markupsafe",
-          "version": "3.0.4",
-          "repo": "github.com/pallets/markupsafe",
-          "score": 7.3,
-          "scorecard_date": "2026-11-30",
-          "scorecard_version": "v5.7.0",
-          "weak_checks": [
-            "Branch-Protection",
-            "CII-Best-Practices",
-            "Code-Review",
-            "SAST"
-          ],
-          "osv_vulns": [],
-          "status": "scored"
-        },
-        {
-          "package": "werkzeug",
-          "version": "3.1.9",
-          "repo": "github.com/pallets/werkzeug",
-          "score": 6,
-          "scorecard_date": "2026-11-30",
-          "scorecard_version": "v5.7.0",
-          "weak_checks": [
-            "Branch-Protection",
-            "CII-Best-Practices",
-            "Code-Review",
-            "Fuzzing",
-            "SAST",
-            "Signed-Releases"
-          ],
-          "osv_vulns": [],
-          "status": "scored"
-        }
-      ]
-    },
-    {
-      "package": "fastapi",
-      "version": "0.168.4",
-      "repo": "github.com/fastapi/fastapi",
-      "score": null,
-      "scorecard_date": null,
-      "scorecard_version": null,
-      "weak_checks": [],
-      "osv_vulns": [],
-      "status": "no_scorecard",
-      "direct_dep_count": 7,
-      "low_score_dep_count": 0,
-      "vuln_dep_count": 0,
-      "missing_score_dep_count": 3,
-      "dependencies": [
-        {
-          "package": "starlette",
-          "version": "1.11.2",
-          "repo": "github.com/Kludex/starlette",
-          "score": null,
-          "scorecard_date": null,
-          "scorecard_version": null,
-          "weak_checks": [],
-          "osv_vulns": [],
-          "status": "no_scorecard"
-        },
-        {
-          "package": "anyio",
-          "version": "4.16.0",
-          "repo": "github.com/agronholm/anyio",
-          "score": 5.4,
-          "scorecard_date": "2026-11-30",
-          "scorecard_version": "v5.7.0",
-          "weak_checks": [
-            "CII-Best-Practices",
-            "Fuzzing",
-            "Pinned-Dependencies",
-            "SAST",
-            "Security-Policy",
-            "Token-Permissions"
-          ],
-          "osv_vulns": [],
-          "status": "scored"
+          "status": "scored",
+          "direct_dep_count": 0,
+          "low_score_dep_count": 0,
+          "vuln_dep_count": 0,
+          "missing_score_dep_count": 0,
+          "dependencies": []
         },
         {
           "package": "pydantic",
+          "ecosystem": "PyPI",
           "version": "2.14.4",
           "repo": "github.com/pydantic/pydantic",
           "score": 6.8,
@@ -315,425 +604,1045 @@
             "Token-Permissions"
           ],
           "osv_vulns": [],
-          "status": "scored"
+          "status": "scored",
+          "direct_dep_count": 4,
+          "low_score_dep_count": 0,
+          "vuln_dep_count": 0,
+          "missing_score_dep_count": 1,
+          "dependencies": [
+            {
+              "package": "annotated-types",
+              "version": "0.8.0",
+              "repo": "github.com/annotated-types/annotated-types",
+              "score": 5.2,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "CII-Best-Practices",
+                "Fuzzing",
+                "Pinned-Dependencies",
+                "SAST",
+                "Security-Policy",
+                "Token-Permissions"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "pydantic-core",
+              "version": "2.50.5",
+              "repo": "github.com/pydantic/pydantic",
+              "score": 6.8,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "SAST",
+                "Token-Permissions"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "typing-extensions",
+              "version": "4.16.0",
+              "repo": "github.com/python/typing_extensions",
+              "score": 8.7,
+              "scorecard_date": "2026-11-23",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "CII-Best-Practices",
+                "SAST"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "typing-inspection",
+              "version": "0.4.5",
+              "repo": "github.com/pydantic/typing-inspection",
+              "score": null,
+              "scorecard_date": null,
+              "scorecard_version": null,
+              "weak_checks": [],
+              "osv_vulns": [],
+              "status": "no_scorecard"
+            }
+          ]
         },
         {
-          "package": "typing-extensions",
-          "version": "4.16.0",
-          "repo": "github.com/python/typing_extensions",
-          "score": 8.7,
-          "scorecard_date": "2026-11-23",
-          "scorecard_version": "v5.7.0",
-          "weak_checks": [
-            "CII-Best-Practices",
-            "SAST"
-          ],
-          "osv_vulns": [],
-          "status": "scored"
-        },
-        {
-          "package": "typing-inspection",
-          "version": "0.4.5",
-          "repo": "github.com/pydantic/typing-inspection",
-          "score": null,
-          "scorecard_date": null,
-          "scorecard_version": null,
-          "weak_checks": [],
-          "osv_vulns": [],
-          "status": "no_scorecard"
-        },
-        {
-          "package": "annotated-doc",
-          "version": "0.0.7",
-          "repo": "github.com/fastapi/annotated-doc",
-          "score": null,
-          "scorecard_date": null,
-          "scorecard_version": null,
-          "weak_checks": [],
-          "osv_vulns": [],
-          "status": "no_scorecard"
-        },
-        {
-          "package": "opentelemetry-api",
-          "version": "1.46.2",
-          "repo": "github.com/open-telemetry/opentelemetry-python",
-          "score": 8,
-          "scorecard_date": "2026-12-21T15:27:37Z",
-          "scorecard_version": "v5.5.0",
-          "weak_checks": [
-            "Branch-Protection",
-            "Fuzzing",
-            "Vulnerabilities"
-          ],
-          "osv_vulns": [],
-          "status": "scored"
-        }
-      ]
-    },
-    {
-      "package": "httpx",
-      "version": "0.29.0",
-      "repo": "github.com/encode/httpx",
-      "score": 5.7,
-      "scorecard_date": "2026-12-14",
-      "scorecard_version": "v5.7.0",
-      "weak_checks": [
-        "CII-Best-Practices",
-        "Pinned-Dependencies",
-        "SAST",
-        "Security-Policy",
-        "Token-Permissions"
-      ],
-      "osv_vulns": [],
-      "status": "scored",
-      "direct_dep_count": 4,
-      "low_score_dep_count": 1,
-      "vuln_dep_count": 0,
-      "missing_score_dep_count": 0,
-      "dependencies": [
-        {
-          "package": "anyio",
-          "version": "4.16.0",
-          "repo": "github.com/agronholm/anyio",
-          "score": 5.4,
-          "scorecard_date": "2026-11-30",
-          "scorecard_version": "v5.7.0",
-          "weak_checks": [
-            "CII-Best-Practices",
-            "Fuzzing",
-            "Pinned-Dependencies",
-            "SAST",
-            "Security-Policy",
-            "Token-Permissions"
-          ],
-          "osv_vulns": [],
-          "status": "scored"
-        },
-        {
-          "package": "certifi",
-          "version": "2026.11.20",
-          "repo": "github.com/certifi/python-certifi",
-          "score": 6.7,
-          "scorecard_date": "2026-11-30",
-          "scorecard_version": "v5.7.0",
-          "weak_checks": [
-            "Branch-Protection",
-            "CII-Best-Practices",
-            "Fuzzing",
-            "SAST"
-          ],
-          "osv_vulns": [],
-          "status": "scored"
-        },
-        {
-          "package": "httpcore",
-          "version": "1.0.9",
-          "repo": "github.com/encode/httpcore",
-          "score": 4.7,
+          "package": "sqlalchemy",
+          "ecosystem": "PyPI",
+          "version": "2.1.10",
+          "repo": "github.com/sqlalchemy/sqlalchemy",
+          "score": 5.2,
           "scorecard_date": "2026-12-14",
           "scorecard_version": "v5.7.0",
           "weak_checks": [
             "CII-Best-Practices",
-            "Maintained",
+            "Code-Review",
             "Pinned-Dependencies",
             "SAST",
-            "Security-Policy",
+            "Signed-Releases",
             "Token-Permissions"
           ],
           "osv_vulns": [],
-          "status": "scored"
-        },
-        {
-          "package": "idna",
-          "version": "3.22",
-          "repo": "github.com/kjd/idna",
-          "score": 8.7,
-          "scorecard_date": "2026-12-17T03:38:45Z",
-          "scorecard_version": "v5.3.0",
-          "weak_checks": [
-            "CII-Best-Practices",
-            "Code-Review"
-          ],
-          "osv_vulns": [],
-          "status": "scored"
+          "status": "scored",
+          "direct_dep_count": 1,
+          "low_score_dep_count": 0,
+          "vuln_dep_count": 0,
+          "missing_score_dep_count": 0,
+          "dependencies": [
+            {
+              "package": "typing-extensions",
+              "version": "4.16.0",
+              "repo": "github.com/python/typing_extensions",
+              "score": 8.7,
+              "scorecard_date": "2026-11-23",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "CII-Best-Practices",
+                "SAST"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            }
+          ]
         }
       ]
     },
-    {
-      "package": "pytest",
-      "version": "9.2.0",
-      "repo": "github.com/pytest-dev/pytest",
-      "score": 7.9,
-      "scorecard_date": "2026-11-30",
-      "scorecard_version": "v5.7.0",
-      "weak_checks": [
-        "Branch-Protection",
-        "CII-Best-Practices",
-        "Fuzzing",
-        "SAST"
-      ],
-      "osv_vulns": [],
-      "status": "scored",
-      "direct_dep_count": 7,
-      "low_score_dep_count": 1,
-      "vuln_dep_count": 0,
-      "missing_score_dep_count": 1,
-      "dependencies": [
+    "npm": {
+      "roots_total": 8,
+      "roots_scored": 5,
+      "good_roots_count": 3,
+      "good_roots_with_low_dep_count": 2,
+      "total_direct_dep_pairs": 44,
+      "missing_score_dep_pairs": 8,
+      "roots": [
         {
-          "package": "colorama",
-          "version": "0.4.6",
-          "repo": "github.com/tartley/colorama",
-          "score": 4.1,
-          "scorecard_date": "2026-11-30",
-          "scorecard_version": "v5.7.0",
+          "package": "express",
+          "ecosystem": "npm",
+          "version": "5.3.0",
+          "repo": "github.com/expressjs/express",
+          "score": 8.9,
+          "scorecard_date": "2026-12-21T21:19:15Z",
+          "scorecard_version": "v5.6.0",
           "weak_checks": [
-            "Branch-Protection",
             "CII-Best-Practices",
-            "Fuzzing",
-            "Maintained",
-            "Pinned-Dependencies",
-            "SAST",
-            "Token-Permissions"
+            "Fuzzing"
           ],
           "osv_vulns": [],
-          "status": "scored"
+          "status": "scored",
+          "direct_dep_count": 28,
+          "low_score_dep_count": 6,
+          "vuln_dep_count": 0,
+          "missing_score_dep_count": 0,
+          "dependencies": [
+            {
+              "package": "accepts",
+              "version": "1.3.9",
+              "repo": "github.com/jshttp/accepts",
+              "score": 6.7,
+              "scorecard_date": "2026-07-06T22:37:05Z",
+              "scorecard_version": "v5.2.1",
+              "weak_checks": [
+                "Branch-Protection",
+                "CI-Tests",
+                "CII-Best-Practices",
+                "Fuzzing",
+                "Maintained"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "body-parser",
+              "version": "2.4.0",
+              "repo": "github.com/expressjs/body-parser",
+              "score": 7.9,
+              "scorecard_date": "2026-12-20T14:22:59Z",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Fuzzing"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "content-disposition",
+              "version": "3.1.0",
+              "repo": "github.com/jshttp/content-disposition",
+              "score": 6.4,
+              "scorecard_date": "2026-12-22T02:40:29Z",
+              "scorecard_version": "v5.3.0",
+              "weak_checks": [
+                "CII-Best-Practices",
+                "Fuzzing",
+                "Maintained",
+                "Pinned-Dependencies",
+                "Vulnerabilities"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "content-type",
+              "version": "3.1.1",
+              "repo": "github.com/jshttp/content-type",
+              "score": 7.4,
+              "scorecard_date": "2026-11-16",
+              "scorecard_version": "v5.6.0",
+              "weak_checks": [
+                "CII-Best-Practices",
+                "Fuzzing",
+                "Pinned-Dependencies"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "cookie",
+              "version": "2.0.2",
+              "repo": "github.com/jshttp/cookie",
+              "score": 7.9,
+              "scorecard_date": "2026-08-25T08:01:38Z",
+              "scorecard_version": "v5.0.0",
+              "weak_checks": [
+                "CII-Best-Practices",
+                "Fuzzing",
+                "Vulnerabilities"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "cookie-signature",
+              "version": "1.2.2",
+              "repo": "github.com/visionmedia/node-cookie-signature",
+              "score": 2.3,
+              "scorecard_date": "2026-12-07",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing",
+                "Maintained",
+                "SAST",
+                "Security-Policy"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "debug",
+              "version": "4.4.3",
+              "repo": "github.com/debug-js/debug",
+              "score": 2.8,
+              "scorecard_date": "2026-12-07",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing",
+                "Maintained",
+                "SAST",
+                "Security-Policy"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "depd",
+              "version": "2.0.0",
+              "repo": "github.com/dougwilson/nodejs-depd",
+              "score": 2.8,
+              "scorecard_date": "2026-12-07",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing",
+                "Maintained",
+                "Pinned-Dependencies",
+                "SAST",
+                "Security-Policy",
+                "Token-Permissions"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "encodeurl",
+              "version": "3.0.1",
+              "repo": "github.com/pillarjs/encodeurl",
+              "score": 6.3,
+              "scorecard_date": "2025-12-01T21:27:53Z",
+              "scorecard_version": "v4.13.1",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing",
+                "Maintained",
+                "Pinned-Dependencies"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "escape-html",
+              "version": "1.0.3",
+              "repo": "github.com/component/escape-html",
+              "score": 2,
+              "scorecard_date": "2026-12-21",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing",
+                "Maintained",
+                "SAST",
+                "Security-Policy"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "etag",
+              "version": "2.0.0",
+              "repo": "github.com/jshttp/etag",
+              "score": 6,
+              "scorecard_date": "2026-06-22T22:54:45Z",
+              "scorecard_version": "v5.0.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CI-Tests",
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing",
+                "Maintained",
+                "Pinned-Dependencies"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "finalhandler",
+              "version": "2.1.1",
+              "repo": "github.com/pillarjs/finalhandler",
+              "score": 7.1,
+              "scorecard_date": "2026-12-22T02:39:03Z",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Fuzzing"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "fresh",
+              "version": "3.0.0",
+              "repo": "github.com/jshttp/fresh",
+              "score": 6.9,
+              "scorecard_date": "2026-12-22T02:40:50Z",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CI-Tests",
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "http-errors",
+              "version": "2.0.1",
+              "repo": "github.com/jshttp/http-errors",
+              "score": 7.2,
+              "scorecard_date": "2026-12-22T02:40:35Z",
+              "scorecard_version": "v5.3.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CI-Tests",
+                "CII-Best-Practices",
+                "Fuzzing",
+                "Maintained"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "merge-descriptors",
+              "version": "2.0.0",
+              "repo": "github.com/sindresorhus/merge-descriptors",
+              "score": 3.4,
+              "scorecard_date": "2026-11-23",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing",
+                "Maintained",
+                "Pinned-Dependencies",
+                "SAST",
+                "Token-Permissions"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "mime-types",
+              "version": "3.0.2",
+              "repo": "github.com/jshttp/mime-types",
+              "score": 6.9,
+              "scorecard_date": "2026-12-22T02:39:43Z",
+              "scorecard_version": "v5.3.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CI-Tests",
+                "CII-Best-Practices",
+                "Fuzzing",
+                "Maintained"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "on-finished",
+              "version": "2.4.2",
+              "repo": "github.com/jshttp/on-finished",
+              "score": 7.2,
+              "scorecard_date": "2026-12-22T02:39:12Z",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CI-Tests",
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "once",
+              "version": "1.4.0",
+              "repo": "github.com/isaacs/once",
+              "score": 3.6,
+              "scorecard_date": "2026-11-09",
+              "scorecard_version": "v5.6.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing",
+                "Maintained",
+                "Pinned-Dependencies",
+                "SAST",
+                "Token-Permissions"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "parseurl",
+              "version": "1.3.3",
+              "repo": "github.com/pillarjs/parseurl",
+              "score": 6.2,
+              "scorecard_date": "2026-06-29T22:31:22Z",
+              "scorecard_version": "v5.2.1",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing",
+                "Maintained",
+                "Pinned-Dependencies"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "proxy-addr",
+              "version": "2.0.8",
+              "repo": "github.com/jshttp/proxy-addr",
+              "score": 7.3,
+              "scorecard_date": "2026-09-15T06:04:58Z",
+              "scorecard_version": "v5.3.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Fuzzing"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "qs",
+              "version": "6.17.2",
+              "repo": "github.com/ljharb/qs",
+              "score": 5.8,
+              "scorecard_date": "2026-11-16",
+              "scorecard_version": "v5.6.0",
+              "weak_checks": [
+                "Code-Review",
+                "Fuzzing",
+                "Pinned-Dependencies",
+                "Token-Permissions"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "range-parser",
+              "version": "2.0.0",
+              "repo": "github.com/jshttp/range-parser",
+              "score": 6.7,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Fuzzing"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "router",
+              "version": "2.3.0",
+              "repo": "github.com/pillarjs/router",
+              "score": 7.8,
+              "scorecard_date": "2026-12-22T02:40:40Z",
+              "scorecard_version": "v5.6.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Fuzzing"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "send",
+              "version": "1.2.1",
+              "repo": "github.com/pillarjs/send",
+              "score": 6.7,
+              "scorecard_date": "2026-12-22T02:39:50Z",
+              "scorecard_version": "v5.3.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CI-Tests",
+                "CII-Best-Practices",
+                "Fuzzing",
+                "Maintained",
+                "Pinned-Dependencies"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "serve-static",
+              "version": "2.2.1",
+              "repo": "github.com/expressjs/serve-static",
+              "score": 7.1,
+              "scorecard_date": "2026-12-21T21:17:37Z",
+              "scorecard_version": "v5.6.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CI-Tests",
+                "CII-Best-Practices",
+                "Fuzzing",
+                "Maintained"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "statuses",
+              "version": "3.0.0",
+              "repo": "github.com/jshttp/statuses",
+              "score": 7.1,
+              "scorecard_date": "2026-03-09T21:47:24Z",
+              "scorecard_version": "v5.2.1",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Fuzzing",
+                "Maintained"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "type-is",
+              "version": "3.0.0",
+              "repo": "github.com/jshttp/type-is",
+              "score": 6.8,
+              "scorecard_date": "2026-08-10T22:00:26Z",
+              "scorecard_version": "v5.2.1",
+              "weak_checks": [
+                "Branch-Protection",
+                "CI-Tests",
+                "CII-Best-Practices",
+                "Fuzzing",
+                "Maintained",
+                "Pinned-Dependencies"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "vary",
+              "version": "2.0.0",
+              "repo": "github.com/jshttp/vary",
+              "score": 6.1,
+              "scorecard_date": "2026-12-22T02:40:05Z",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CI-Tests",
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing",
+                "Maintained",
+                "Vulnerabilities"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            }
+          ]
         },
         {
-          "package": "exceptiongroup",
-          "version": "1.3.2",
-          "repo": "github.com/agronholm/exceptiongroup",
-          "score": 5.1,
-          "scorecard_date": "2026-11-30",
-          "scorecard_version": "v5.7.0",
-          "weak_checks": [
-            "Branch-Protection",
-            "CII-Best-Practices",
-            "Code-Review",
-            "Fuzzing",
-            "Pinned-Dependencies",
-            "SAST",
-            "Token-Permissions"
-          ],
-          "osv_vulns": [],
-          "status": "scored"
-        },
-        {
-          "package": "iniconfig",
-          "version": "2.3.1",
-          "repo": "github.com/pytest-dev/iniconfig",
+          "package": "lodash",
+          "ecosystem": "npm",
+          "version": "4.18.1",
+          "repo": "github.com/lodash/lodash",
           "score": null,
           "scorecard_date": null,
           "scorecard_version": null,
           "weak_checks": [],
           "osv_vulns": [],
-          "status": "no_scorecard"
+          "status": "no_scorecard",
+          "direct_dep_count": 0,
+          "low_score_dep_count": 0,
+          "vuln_dep_count": 0,
+          "missing_score_dep_count": 0,
+          "dependencies": []
         },
         {
-          "package": "packaging",
-          "version": "26.4",
-          "repo": "github.com/pypa/packaging",
-          "score": 8.8,
-          "scorecard_date": "2026-11-09",
-          "scorecard_version": "v5.6.0",
-          "weak_checks": [
-            "Binary-Artifacts",
-            "CII-Best-Practices"
-          ],
-          "osv_vulns": [],
-          "status": "scored"
-        },
-        {
-          "package": "pluggy",
-          "version": "1.7.0",
-          "repo": "github.com/pytest-dev/pluggy",
+          "package": "axios",
+          "ecosystem": "npm",
+          "version": "1.22.0",
+          "repo": "github.com/axios/axios",
           "score": 7.4,
           "scorecard_date": "2026-11-30",
           "scorecard_version": "v5.7.0",
           "weak_checks": [
-            "Branch-Protection",
             "CII-Best-Practices",
             "Fuzzing",
             "SAST"
           ],
           "osv_vulns": [],
-          "status": "scored"
+          "status": "scored",
+          "direct_dep_count": 3,
+          "low_score_dep_count": 1,
+          "vuln_dep_count": 0,
+          "missing_score_dep_count": 1,
+          "dependencies": [
+            {
+              "package": "follow-redirects",
+              "version": "1.16.3",
+              "repo": "github.com/follow-redirects/follow-redirects",
+              "score": 5.7,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing",
+                "Pinned-Dependencies",
+                "SAST"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "form-data",
+              "version": "4.0.7",
+              "repo": "github.com/form-data/form-data",
+              "score": 4.2,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing",
+                "Maintained",
+                "Pinned-Dependencies",
+                "SAST",
+                "Security-Policy"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "https-proxy-agent",
+              "version": "9.1.0",
+              "repo": "github.com/TooTallNate/proxy-agents",
+              "score": null,
+              "scorecard_date": null,
+              "scorecard_version": null,
+              "weak_checks": [],
+              "osv_vulns": [],
+              "status": "no_scorecard"
+            }
+          ]
         },
         {
-          "package": "pygments",
-          "version": "2.21.0",
-          "repo": "github.com/pygments/pygments",
-          "score": 5.2,
-          "scorecard_date": "2026-11-30",
+          "package": "chalk",
+          "ecosystem": "npm",
+          "version": "6.0.1",
+          "repo": "github.com/chalk/chalk",
+          "score": 4.1,
+          "scorecard_date": "2026-12-14",
           "scorecard_version": "v5.7.0",
           "weak_checks": [
             "Branch-Protection",
             "CII-Best-Practices",
+            "Code-Review",
+            "Fuzzing",
             "Maintained",
             "Pinned-Dependencies",
             "SAST",
-            "Security-Policy"
-          ],
-          "osv_vulns": [],
-          "status": "scored"
-        },
-        {
-          "package": "tomli",
-          "version": "2.5.0",
-          "repo": "github.com/hukkin/tomli",
-          "score": 7,
-          "scorecard_date": "2026-10-19",
-          "scorecard_version": "v5.6.0",
-          "weak_checks": [
-            "CII-Best-Practices",
-            "Code-Review",
-            "Pinned-Dependencies",
-            "SAST",
-            "Security-Policy"
-          ],
-          "osv_vulns": [],
-          "status": "scored"
-        }
-      ]
-    },
-    {
-      "package": "click",
-      "version": "8.5.1",
-      "repo": "github.com/pallets/click",
-      "score": 7.3,
-      "scorecard_date": "2026-11-30",
-      "scorecard_version": "v5.7.0",
-      "weak_checks": [
-        "Branch-Protection",
-        "CII-Best-Practices",
-        "SAST",
-        "Signed-Releases"
-      ],
-      "osv_vulns": [],
-      "status": "scored",
-      "direct_dep_count": 0,
-      "low_score_dep_count": 0,
-      "vuln_dep_count": 0,
-      "missing_score_dep_count": 0,
-      "dependencies": []
-    },
-    {
-      "package": "pydantic",
-      "version": "2.14.4",
-      "repo": "github.com/pydantic/pydantic",
-      "score": 6.8,
-      "scorecard_date": "2026-11-30",
-      "scorecard_version": "v5.7.0",
-      "weak_checks": [
-        "Branch-Protection",
-        "CII-Best-Practices",
-        "SAST",
-        "Token-Permissions"
-      ],
-      "osv_vulns": [],
-      "status": "scored",
-      "direct_dep_count": 4,
-      "low_score_dep_count": 0,
-      "vuln_dep_count": 0,
-      "missing_score_dep_count": 1,
-      "dependencies": [
-        {
-          "package": "annotated-types",
-          "version": "0.8.0",
-          "repo": "github.com/annotated-types/annotated-types",
-          "score": 5.2,
-          "scorecard_date": "2026-11-30",
-          "scorecard_version": "v5.7.0",
-          "weak_checks": [
-            "CII-Best-Practices",
-            "Fuzzing",
-            "Pinned-Dependencies",
-            "SAST",
-            "Security-Policy",
             "Token-Permissions"
           ],
           "osv_vulns": [],
-          "status": "scored"
+          "status": "scored",
+          "direct_dep_count": 0,
+          "low_score_dep_count": 0,
+          "vuln_dep_count": 0,
+          "missing_score_dep_count": 0,
+          "dependencies": []
         },
         {
-          "package": "pydantic-core",
-          "version": "2.50.5",
-          "repo": "github.com/pydantic/pydantic",
-          "score": 6.8,
-          "scorecard_date": "2026-11-30",
+          "package": "commander",
+          "ecosystem": "npm",
+          "version": "15.1.0",
+          "repo": "github.com/tj/commander.js",
+          "score": 7.8,
+          "scorecard_date": "2026-12-21",
           "scorecard_version": "v5.7.0",
           "weak_checks": [
             "Branch-Protection",
             "CII-Best-Practices",
-            "SAST",
-            "Token-Permissions"
+            "Fuzzing"
           ],
           "osv_vulns": [],
-          "status": "scored"
+          "status": "scored",
+          "direct_dep_count": 0,
+          "low_score_dep_count": 0,
+          "vuln_dep_count": 0,
+          "missing_score_dep_count": 0,
+          "dependencies": []
         },
         {
-          "package": "typing-extensions",
-          "version": "4.16.0",
-          "repo": "github.com/python/typing_extensions",
-          "score": 8.7,
-          "scorecard_date": "2026-11-23",
-          "scorecard_version": "v5.7.0",
-          "weak_checks": [
-            "CII-Best-Practices",
-            "SAST"
-          ],
-          "osv_vulns": [],
-          "status": "scored"
-        },
-        {
-          "package": "typing-inspection",
-          "version": "0.4.5",
-          "repo": "github.com/pydantic/typing-inspection",
+          "package": "react",
+          "ecosystem": "npm",
+          "version": "19.3.1",
+          "repo": "github.com/react/react",
           "score": null,
           "scorecard_date": null,
           "scorecard_version": null,
           "weak_checks": [],
           "osv_vulns": [],
-          "status": "no_scorecard"
-        }
-      ]
-    },
-    {
-      "package": "sqlalchemy",
-      "version": "2.1.10",
-      "repo": "github.com/sqlalchemy/sqlalchemy",
-      "score": 5.2,
-      "scorecard_date": "2026-12-14",
-      "scorecard_version": "v5.7.0",
-      "weak_checks": [
-        "CII-Best-Practices",
-        "Code-Review",
-        "Pinned-Dependencies",
-        "SAST",
-        "Signed-Releases",
-        "Token-Permissions"
-      ],
-      "osv_vulns": [],
-      "status": "scored",
-      "direct_dep_count": 1,
-      "low_score_dep_count": 0,
-      "vuln_dep_count": 0,
-      "missing_score_dep_count": 0,
-      "dependencies": [
+          "status": "no_scorecard",
+          "direct_dep_count": 0,
+          "low_score_dep_count": 0,
+          "vuln_dep_count": 0,
+          "missing_score_dep_count": 0,
+          "dependencies": []
+        },
         {
-          "package": "typing-extensions",
-          "version": "4.16.0",
-          "repo": "github.com/python/typing_extensions",
-          "score": 8.7,
-          "scorecard_date": "2026-11-23",
+          "package": "zod",
+          "ecosystem": "npm",
+          "version": "4.6.7",
+          "repo": "github.com/colinhacks/zod",
+          "score": 5.5,
+          "scorecard_date": "2026-12-21",
           "scorecard_version": "v5.7.0",
           "weak_checks": [
+            "Branch-Protection",
             "CII-Best-Practices",
-            "SAST"
+            "Code-Review",
+            "Fuzzing",
+            "Token-Permissions"
           ],
           "osv_vulns": [],
-          "status": "scored"
+          "status": "scored",
+          "direct_dep_count": 0,
+          "low_score_dep_count": 0,
+          "vuln_dep_count": 0,
+          "missing_score_dep_count": 0,
+          "dependencies": []
+        },
+        {
+          "package": "vitest",
+          "ecosystem": "npm",
+          "version": "5.1.2",
+          "repo": "github.com/vitest-dev/vitest",
+          "score": null,
+          "scorecard_date": null,
+          "scorecard_version": null,
+          "weak_checks": [],
+          "osv_vulns": [],
+          "status": "no_scorecard",
+          "direct_dep_count": 13,
+          "low_score_dep_count": 3,
+          "vuln_dep_count": 0,
+          "missing_score_dep_count": 7,
+          "dependencies": [
+            {
+              "package": "@types/chai",
+              "version": "5.2.3",
+              "repo": "github.com/DefinitelyTyped/DefinitelyTyped",
+              "score": 6.5,
+              "scorecard_date": "2026-12-21",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "CII-Best-Practices",
+                "Fuzzing",
+                "SAST",
+                "Token-Permissions"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "@vitest/mocker",
+              "version": "5.1.2",
+              "repo": "github.com/vitest-dev/vitest",
+              "score": null,
+              "scorecard_date": null,
+              "scorecard_version": null,
+              "weak_checks": [],
+              "osv_vulns": [],
+              "status": "no_scorecard"
+            },
+            {
+              "package": "chai",
+              "version": "6.3.0",
+              "repo": "github.com/chaijs/chai",
+              "score": 7,
+              "scorecard_date": "2026-12-14",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "CII-Best-Practices",
+                "Fuzzing",
+                "SAST",
+                "Security-Policy"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "es-module-lexer",
+              "version": "3.0.6",
+              "repo": "github.com/guybedford/es-module-lexer",
+              "score": 4.8,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing",
+                "Pinned-Dependencies",
+                "SAST",
+                "Security-Policy",
+                "Token-Permissions"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "expect-type",
+              "version": "1.4.0",
+              "repo": "github.com/mmkal/expect-type",
+              "score": 4.4,
+              "scorecard_date": "2026-11-23",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing",
+                "Maintained",
+                "Pinned-Dependencies",
+                "SAST",
+                "Token-Permissions"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "magic-string",
+              "version": "1.5.2",
+              "repo": "github.com/made-in-common/magic-string",
+              "score": null,
+              "scorecard_date": null,
+              "scorecard_version": null,
+              "weak_checks": [],
+              "osv_vulns": [],
+              "status": "no_scorecard"
+            },
+            {
+              "package": "obug",
+              "version": "3.0.0",
+              "repo": "github.com/sxzz/obug",
+              "score": null,
+              "scorecard_date": null,
+              "scorecard_version": null,
+              "weak_checks": [],
+              "osv_vulns": [],
+              "status": "no_scorecard"
+            },
+            {
+              "package": "picomatch",
+              "version": "4.0.7",
+              "repo": "github.com/micromatch/picomatch",
+              "score": 5.9,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Fuzzing",
+                "Maintained"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            },
+            {
+              "package": "std-env",
+              "version": "4.3.0",
+              "repo": null,
+              "score": null,
+              "scorecard_date": null,
+              "scorecard_version": null,
+              "weak_checks": [],
+              "osv_vulns": [],
+              "status": "no_repo_mapping"
+            },
+            {
+              "package": "tinybench",
+              "version": "6.2.6",
+              "repo": "github.com/tinylibs/tinybench",
+              "score": null,
+              "scorecard_date": null,
+              "scorecard_version": null,
+              "weak_checks": [],
+              "osv_vulns": [],
+              "status": "no_scorecard"
+            },
+            {
+              "package": "tinyexec",
+              "version": "1.6.0",
+              "repo": "github.com/tinylibs/tinyexec",
+              "score": null,
+              "scorecard_date": null,
+              "scorecard_version": null,
+              "weak_checks": [],
+              "osv_vulns": [],
+              "status": "no_scorecard"
+            },
+            {
+              "package": "tinyglobby",
+              "version": "0.2.17",
+              "repo": "github.com/SuperchupuDev/tinyglobby",
+              "score": null,
+              "scorecard_date": null,
+              "scorecard_version": null,
+              "weak_checks": [],
+              "osv_vulns": [],
+              "status": "no_scorecard"
+            },
+            {
+              "package": "why-is-node-running",
+              "version": "3.2.3",
+              "repo": "github.com/mafintosh/why-is-node-running",
+              "score": 4.7,
+              "scorecard_date": "2026-11-02",
+              "scorecard_version": "v5.6.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing",
+                "Pinned-Dependencies",
+                "SAST",
+                "Security-Policy"
+              ],
+              "osv_vulns": [],
+              "status": "scored"
+            }
+          ]
         }
       ]
     }
-  ]
+  },
+  "top_weak_checks": [
+    [
+      "CII-Best-Practices",
+      72
+    ],
+    [
+      "Fuzzing",
+      52
+    ],
+    [
+      "Branch-Protection",
+      49
+    ],
+    [
+      "SAST",
+      43
+    ],
+    [
+      "Code-Review",
+      32
+    ],
+    [
+      "Pinned-Dependencies",
+      28
+    ],
+    [
+      "Maintained",
+      27
+    ],
+    [
+      "Token-Permissions",
+      22
+    ],
+    [
+      "Security-Policy",
+      15
+    ],
+    [
+      "CI-Tests",
+      10
+    ]
+  ],
+  "repeated_low_deps": []
 }
