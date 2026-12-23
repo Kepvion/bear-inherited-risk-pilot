@@ -261,6 +261,9 @@ def run_pilot() -> tuple[dict[str, Any], str]:
 
             low_deps = [d for d in deps if d.get("score") is not None and d["score"] < LOW_SCORE_THRESHOLD]
             vuln_deps = [d for d in deps if d.get("osv_vulns")]
+            missing_cnt = sum(1 for d in deps if d.get("score") is None)
+            best_low = len(low_deps)
+            worst_low = best_low + missing_cnt
             roots.append(
                 {
                     "package": root_name,
@@ -274,22 +277,26 @@ def run_pilot() -> tuple[dict[str, Any], str]:
                     "osv_vulns": vulns,
                     "status": "scored" if sc else ("no_repo_mapping" if not repo else "no_scorecard"),
                     "direct_dep_count": len(deps),
-                    "low_score_dep_count": len(low_deps),
+                    "low_score_dep_count": best_low,
+                    "low_dep_interval": [best_low, worst_low],
+                    "crosses_threshold": best_low == 0 and worst_low > 0,
                     "vuln_dep_count": len(vuln_deps),
-                    "missing_score_dep_count": sum(1 for d in deps if d.get("score") is None),
+                    "missing_score_dep_count": missing_cnt,
                     "dependencies": deps,
                 }
             )
 
         good_roots = [r for r in roots if r.get("score") is not None and r["score"] >= GOOD_ROOT_THRESHOLD]
-        good_with_low = [r for r in good_roots if r["low_score_dep_count"] > 0]
+        good_with_low_best = [r for r in good_roots if r["low_score_dep_count"] > 0]
+        good_with_low_worst = [r for r in good_roots if r["low_dep_interval"][1] > 0]
         total_pairs = sum(r.get("direct_dep_count", 0) for r in roots)
         missing_pairs = sum(r.get("missing_score_dep_count", 0) for r in roots)
         ecosystems_out[ecosystem] = {
             "roots_total": len(root_names),
             "roots_scored": sum(1 for r in roots if r.get("score") is not None),
             "good_roots_count": len(good_roots),
-            "good_roots_with_low_dep_count": len(good_with_low),
+            "good_roots_with_low_dep_count": len(good_with_low_best),
+            "good_roots_with_low_dep_interval": [len(good_with_low_best), len(good_with_low_worst)],
             "total_direct_dep_pairs": total_pairs,
             "missing_score_dep_pairs": missing_pairs,
             "roots": roots,
@@ -320,16 +327,17 @@ def run_pilot() -> tuple[dict[str, Any], str]:
         "",
         "## Ecosystem Comparison (PyPI vs npm)",
         "",
-        "| Ecosystem | Roots Scored | Good Roots (>=6.0) w/ Low Dep (<5.0) | Direct Dep Pairs | Missing Dep Scorecard |",
+        "| Ecosystem | Roots Scored | Good Roots (>=6.0) w/ Low Dep [Best, Worst] | Direct Dep Pairs | Missing Dep Scorecard |",
         "| :--- | ---: | ---: | ---: | ---: |",
     ]
     for eco, edata in ecosystems_out.items():
         tot = edata["total_direct_dep_pairs"]
         miss = edata["missing_score_dep_pairs"]
         pct = f"{(miss / tot * 100):.0f}%" if tot else "0%"
+        b, w = edata["good_roots_with_low_dep_interval"]
         lines.append(
             f"| **{eco}** | {edata['roots_scored']}/{edata['roots_total']} "
-            f"| {edata['good_roots_with_low_dep_count']}/{edata['good_roots_count']} "
+            f"| [{b}, {w}] / {edata['good_roots_count']} "
             f"| {tot} | {miss}/{tot} ({pct}) |"
         )
 
@@ -338,15 +346,22 @@ def run_pilot() -> tuple[dict[str, Any], str]:
             "",
             f"## {eco} Roots Summary",
             "",
-            "| Root | Version | Root Score | Root OSV Vulns | Direct Deps | Low-Score Deps (<5.0) | Vuln Deps | Missing Score |",
-            "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+            "| Root | Version | Root Score | Snapshot (Date / Ver) | Direct Deps | Low-Dep Interval [Best, Worst] | Missing Score | Crosses Threshold? |",
+            "| :--- | :--- | ---: | :--- | ---: | ---: | ---: | :--- |",
         ]
         for r in edata["roots"]:
             score_str = f"{r['score']:.1f}" if r.get("score") is not None else f"N/A ({r['status']})"
+            snap = (
+                f"{r['scorecard_date']} / {r.get('scorecard_version') or '?'}"
+                if r.get("scorecard_date")
+                else "-"
+            )
+            lo, hi = r.get("low_dep_interval", [0, 0])
+            cross = "Yes (expand first)" if r.get("crosses_threshold") else "No"
             lines.append(
-                f"| `{r['package']}` | `{r.get('version', '?')}` | {score_str} | {len(r.get('osv_vulns', []))} "
-                f"| {r.get('direct_dep_count', 0)} | {r.get('low_score_dep_count', 0)} "
-                f"| {r.get('vuln_dep_count', 0)} | {r.get('missing_score_dep_count', 0)} |"
+                f"| `{r['package']}` | `{r.get('version', '?')}` | {score_str} | `{snap}` "
+                f"| {r.get('direct_dep_count', 0)} | `[{lo}, {hi}]` "
+                f"| {r.get('missing_score_dep_count', 0)} | {cross} |"
             )
 
     lines += [
@@ -372,8 +387,8 @@ def run_pilot() -> tuple[dict[str, Any], str]:
         "",
         "## Low-Scoring Direct Dependencies Detail",
         "",
-        "| Ecosystem | Root | Dependency | Version | Dep Score | Dep OSV Vulns | Repo |",
-        "| :--- | :--- | :--- | :--- | ---: | ---: | :--- |",
+        "| Ecosystem | Root | Dependency | Version | Dep Score | Snapshot (Date / Ver) | Dep OSV Vulns | Repo |",
+        "| :--- | :--- | :--- | :--- | ---: | :--- | ---: | :--- |",
     ]
     low_rows = 0
     for eco, edata in ecosystems_out.items():
@@ -381,11 +396,16 @@ def run_pilot() -> tuple[dict[str, Any], str]:
             for d in r.get("dependencies", []):
                 if d.get("score") is not None and d["score"] < LOW_SCORE_THRESHOLD:
                     low_rows += 1
+                    dsnap = (
+                        f"{d['scorecard_date']} / {d.get('scorecard_version') or '?'}"
+                        if d.get("scorecard_date")
+                        else "-"
+                    )
                     lines.append(
-                        f"| {eco} | `{r['package']}` | `{d['package']}` | `{d['version']}` | {d['score']:.1f} | {len(d['osv_vulns'])} | `{d['repo']}` |"
+                        f"| {eco} | `{r['package']}` | `{d['package']}` | `{d['version']}` | {d['score']:.1f} | `{dsnap}` | {len(d['osv_vulns'])} | `{d['repo']}` |"
                     )
     if low_rows == 0:
-        lines.append("| - | (none) | - | - | - | - | - |")
+        lines.append("| - | (none) | - | - | - | - | - | - |")
 
     lines += [
         "",
