@@ -289,12 +289,26 @@ def run_pilot() -> tuple[dict[str, Any], str]:
         good_roots = [r for r in roots if r.get("score") is not None and r["score"] >= GOOD_ROOT_THRESHOLD]
         good_with_low_best = [r for r in good_roots if r["low_score_dep_count"] > 0]
         good_with_low_worst = [r for r in good_roots if r["low_dep_interval"][1] > 0]
+        unscored_roots = [
+            f"{r['package']} [{r['low_dep_interval'][0]}, {r['low_dep_interval'][1]}]"
+            for r in roots
+            if r.get("score") is None
+        ]
+        version_mismatch_count = sum(
+            1
+            for r in roots
+            if r.get("scorecard_version")
+            for d in r.get("dependencies", [])
+            if d.get("scorecard_version") and d["scorecard_version"] != r["scorecard_version"]
+        )
         total_pairs = sum(r.get("direct_dep_count", 0) for r in roots)
         missing_pairs = sum(r.get("missing_score_dep_count", 0) for r in roots)
         ecosystems_out[ecosystem] = {
             "roots_total": len(root_names),
             "roots_scored": sum(1 for r in roots if r.get("score") is not None),
             "good_roots_count": len(good_roots),
+            "unscored_roots": unscored_roots,
+            "version_mismatch_count": version_mismatch_count,
             "good_roots_with_low_dep_count": len(good_with_low_best),
             "good_roots_with_low_dep_interval": [len(good_with_low_best), len(good_with_low_worst)],
             "total_direct_dep_pairs": total_pairs,
@@ -327,16 +341,18 @@ def run_pilot() -> tuple[dict[str, Any], str]:
         "",
         "## Ecosystem Comparison (PyPI vs npm)",
         "",
-        "| Ecosystem | Roots Scored | Good Roots (>=6.0) w/ Low Dep [Best, Worst] | Direct Dep Pairs | Missing Dep Scorecard |",
-        "| :--- | ---: | ---: | ---: | ---: |",
+        "| Ecosystem | Scored Roots | Unscored Roots ([Best, Worst]) | Good Roots (>=6.0) w/ Low Dep [Best, Worst] | Direct Dep Pairs | Missing Dep Scorecard |",
+        "| :--- | ---: | :--- | ---: | ---: | ---: |",
     ]
     for eco, edata in ecosystems_out.items():
         tot = edata["total_direct_dep_pairs"]
         miss = edata["missing_score_dep_pairs"]
         pct = f"{(miss / tot * 100):.0f}%" if tot else "0%"
         b, w = edata["good_roots_with_low_dep_interval"]
+        unscored_str = ", ".join(edata["unscored_roots"]) if edata["unscored_roots"] else "none"
         lines.append(
             f"| **{eco}** | {edata['roots_scored']}/{edata['roots_total']} "
+            f"| {unscored_str} "
             f"| [{b}, {w}] / {edata['good_roots_count']} "
             f"| {tot} | {miss}/{tot} ({pct}) |"
         )
@@ -387,12 +403,13 @@ def run_pilot() -> tuple[dict[str, Any], str]:
         "",
         "## Low-Scoring Direct Dependencies Detail",
         "",
-        "| Ecosystem | Root | Dependency | Version | Dep Score | Snapshot (Date / Ver) | Dep OSV Vulns | Repo |",
-        "| :--- | :--- | :--- | :--- | ---: | :--- | ---: | :--- |",
+        "| Ecosystem | Root | Dependency | Version | Dep Score | Snapshot (Date / Ver) | Version Match | Dep OSV Vulns | Repo |",
+        "| :--- | :--- | :--- | :--- | ---: | :--- | :--- | ---: | :--- |",
     ]
     low_rows = 0
     for eco, edata in ecosystems_out.items():
         for r in edata["roots"]:
+            rver = r.get("scorecard_version")
             for d in r.get("dependencies", []):
                 if d.get("score") is not None and d["score"] < LOW_SCORE_THRESHOLD:
                     low_rows += 1
@@ -401,11 +418,26 @@ def run_pilot() -> tuple[dict[str, Any], str]:
                         if d.get("scorecard_date")
                         else "-"
                     )
+                    dver = d.get("scorecard_version")
+                    if not rver:
+                        ver_match = "N/A (root unscored)"
+                    elif not dver:
+                        ver_match = "N/A (dep unscored)"
+                    elif rver != dver:
+                        ver_match = f"Differs (root {rver} vs dep {dver})"
+                    else:
+                        ver_match = f"Same ({dver})"
                     lines.append(
-                        f"| {eco} | `{r['package']}` | `{d['package']}` | `{d['version']}` | {d['score']:.1f} | `{dsnap}` | {len(d['osv_vulns'])} | `{d['repo']}` |"
+                        f"| {eco} | `{r['package']}` | `{d['package']}` | `{d['version']}` | {d['score']:.1f} | `{dsnap}` | `{ver_match}` | {len(d['osv_vulns'])} | `{d['repo']}` |"
                     )
     if low_rows == 0:
-        lines.append("| - | (none) | - | - | - | - | - | - |")
+        lines.append("| - | (none) | - | - | - | - | - | - | - |")
+    total_mismatches = sum(edata["version_mismatch_count"] for edata in ecosystems_out.values())
+    lines.append("")
+    lines.append(
+        f"**Scorecard version mismatches across all scored root-dependency pairs:** {total_mismatches} "
+        + ", ".join(f"({eco}: {edata['version_mismatch_count']})" for eco, edata in ecosystems_out.items())
+    )
 
     lines += [
         "",

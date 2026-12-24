@@ -1,5 +1,5 @@
 {
-  "run_date": "2026-12-23",
+  "run_date": "2026-12-24",
   "good_root_threshold": 6.0,
   "low_dep_threshold": 5.0,
   "ecosystems": {
@@ -7,6 +7,10 @@
       "roots_total": 8,
       "roots_scored": 7,
       "good_roots_count": 5,
+      "unscored_roots": [
+        "fastapi [0, 3]"
+      ],
+      "version_mismatch_count": 6,
       "good_roots_with_low_dep_count": 1,
       "good_roots_with_low_dep_interval": [
         1,
@@ -58,7 +62,7 @@
               "version": "3.22",
               "repo": "github.com/kjd/idna",
               "score": 8.6,
-              "scorecard_date": "2026-12-23T16:12:52Z",
+              "scorecard_date": "2026-12-24T03:39:03Z",
               "scorecard_version": "v5.3.0",
               "weak_checks": [
                 "CII-Best-Practices",
@@ -347,7 +351,7 @@
               "version": "1.46.2",
               "repo": "github.com/open-telemetry/opentelemetry-python",
               "score": 7.9,
-              "scorecard_date": "2026-12-23T00:42:15Z",
+              "scorecard_date": "2026-12-24T05:07:05Z",
               "scorecard_version": "v5.5.0",
               "weak_checks": [
                 "Branch-Protection",
@@ -443,7 +447,7 @@
               "version": "3.22",
               "repo": "github.com/kjd/idna",
               "score": 8.6,
-              "scorecard_date": "2026-12-23T16:12:52Z",
+              "scorecard_date": "2026-12-24T03:39:03Z",
               "scorecard_version": "v5.3.0",
               "weak_checks": [
                 "CII-Best-Practices",
@@ -758,15 +762,20 @@
     },
     "npm": {
       "roots_total": 8,
-      "roots_scored": 5,
-      "good_roots_count": 3,
+      "roots_scored": 6,
+      "good_roots_count": 4,
+      "unscored_roots": [
+        "react [0, 0]",
+        "vitest [3, 10]"
+      ],
+      "version_mismatch_count": 23,
       "good_roots_with_low_dep_count": 2,
       "good_roots_with_low_dep_interval": [
         2,
         2
       ],
       "total_direct_dep_pairs": 44,
-      "missing_score_dep_pairs": 9,
+      "missing_score_dep_pairs": 7,
       "roots": [
         {
           "package": "express",
@@ -786,11 +795,11 @@
           "low_score_dep_count": 6,
           "low_dep_interval": [
             6,
-            7
+            6
           ],
           "crosses_threshold": false,
           "vuln_dep_count": 0,
-          "missing_score_dep_count": 1,
+          "missing_score_dep_count": 0,
           "dependencies": [
             {
               "package": "accepts",
@@ -1210,12 +1219,18 @@
               "package": "serve-static",
               "version": "2.2.1",
               "repo": "github.com/expressjs/serve-static",
-              "score": null,
-              "scorecard_date": null,
-              "scorecard_version": null,
-              "weak_checks": [],
+              "score": 7.1,
+              "scorecard_date": "2026-12-21T21:17:37Z",
+              "scorecard_version": "v5.6.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CI-Tests",
+                "CII-Best-Practices",
+                "Fuzzing",
+                "Maintained"
+              ],
               "osv_vulns": [],
-              "status": "no_scorecard"
+              "status": "scored"
             },
             {
               "package": "statuses",
@@ -1277,12 +1292,19 @@
           "ecosystem": "npm",
           "version": "4.18.1",
           "repo": "github.com/lodash/lodash",
-          "score": null,
-          "scorecard_date": null,
-          "scorecard_version": null,
-          "weak_checks": [],
+          "score": 6.2,
+          "scorecard_date": "2026-12-22T07:22:24Z",
+          "scorecard_version": "v5.5.0",
+          "weak_checks": [
+            "CI-Tests",
+            "CII-Best-Practices",
+            "Maintained",
+            "Pinned-Dependencies",
+            "Token-Permissions",
+            "Vulnerabilities"
+          ],
           "osv_vulns": [],
-          "status": "no_scorecard",
+          "status": "scored",
           "direct_dep_count": 0,
           "low_score_dep_count": 0,
           "low_dep_interval": [
@@ -1310,14 +1332,14 @@
           "osv_vulns": [],
           "status": "scored",
           "direct_dep_count": 3,
-          "low_score_dep_count": 1,
+          "low_score_dep_count": 2,
           "low_dep_interval": [
-            1,
+            2,
             2
           ],
           "crosses_threshold": false,
           "vuln_dep_count": 0,
-          "missing_score_dep_count": 1,
+          "missing_score_dep_count": 0,
           "dependencies": [
             {
               "package": "follow-redirects",
@@ -1360,12 +1382,22 @@
               "package": "https-proxy-agent",
               "version": "9.1.0",
               "repo": "github.com/TooTallNate/proxy-agents",
-              "score": null,
-              "scorecard_date": null,
-              "scorecard_version": null,
-              "weak_checks": [],
+              "score": 3.9,
+              "scorecard_date": "2026-11-30",
+              "scorecard_version": "v5.7.0",
+              "weak_checks": [
+                "Branch-Protection",
+                "CII-Best-Practices",
+                "Code-Review",
+                "Fuzzing",
+                "License",
+                "Pinned-Dependencies",
+                "SAST",
+                "Security-Policy",
+                "Token-Permissions"
+              ],
               "osv_vulns": [],
-              "status": "no_scorecard"
+              "status": "scored"
             }
           ]
         },
@@ -1687,43 +1719,43 @@
   "top_weak_checks": [
     [
       "CII-Best-Practices",
-      71
+      74
     ],
     [
       "Fuzzing",
-      51
+      53
     ],
     [
       "Branch-Protection",
-      48
+      50
     ],
     [
       "SAST",
-      43
+      44
     ],
     [
       "Code-Review",
-      32
+      33
     ],
     [
       "Pinned-Dependencies",
-      28
+      30
     ],
     [
       "Maintained",
-      26
+      28
     ],
     [
       "Token-Permissions",
-      22
+      24
     ],
     [
       "Security-Policy",
-      15
+      16
     ],
     [
       "CI-Tests",
-      9
+      11
     ]
   ],
   "repeated_low_deps": []
