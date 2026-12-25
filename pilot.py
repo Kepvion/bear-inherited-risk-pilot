@@ -264,6 +264,23 @@ def run_pilot() -> tuple[dict[str, Any], str]:
             missing_cnt = sum(1 for d in deps if d.get("score") is None)
             best_low = len(low_deps)
             worst_low = best_low + missing_cnt
+
+            r_ver = sc["scorecard_version"] if sc else None
+            mismatched_deps = [
+                f"{d['package']} ({d['scorecard_version']} vs root {r_ver})"
+                for d in deps
+                if r_ver and d.get("scorecard_version") and d["scorecard_version"] != r_ver
+            ]
+            if r_ver:
+                matched_scored = [d for d in deps if d.get("score") is not None and d.get("scorecard_version") == r_ver]
+                matched_low = [d for d in matched_scored if d["score"] < LOW_SCORE_THRESHOLD]
+                if deps and not matched_scored and missing_cnt == 0:
+                    matched_interval: list[int] | None = None
+                else:
+                    matched_interval = [len(matched_low), len(matched_low) + missing_cnt]
+            else:
+                matched_interval = None
+
             roots.append(
                 {
                     "package": root_name,
@@ -272,13 +289,15 @@ def run_pilot() -> tuple[dict[str, Any], str]:
                     "repo": repo,
                     "score": sc["score"] if sc else None,
                     "scorecard_date": sc["date"] if sc else None,
-                    "scorecard_version": sc["scorecard_version"] if sc else None,
+                    "scorecard_version": r_ver,
                     "weak_checks": sc["weak_checks"] if sc else [],
                     "osv_vulns": vulns,
                     "status": "scored" if sc else ("no_repo_mapping" if not repo else "no_scorecard"),
                     "direct_dep_count": len(deps),
                     "low_score_dep_count": best_low,
                     "low_dep_interval": [best_low, worst_low],
+                    "matched_low_dep_interval": matched_interval,
+                    "mismatched_deps": mismatched_deps,
                     "crosses_threshold": best_low == 0 and worst_low > 0,
                     "vuln_dep_count": len(vuln_deps),
                     "missing_score_dep_count": missing_cnt,
@@ -289,18 +308,25 @@ def run_pilot() -> tuple[dict[str, Any], str]:
         good_roots = [r for r in roots if r.get("score") is not None and r["score"] >= GOOD_ROOT_THRESHOLD]
         good_with_low_best = [r for r in good_roots if r["low_score_dep_count"] > 0]
         good_with_low_worst = [r for r in good_roots if r["low_dep_interval"][1] > 0]
+        matched_good_best = [
+            r for r in good_roots if r["matched_low_dep_interval"] is not None and r["matched_low_dep_interval"][0] > 0
+        ]
+        matched_good_worst = [
+            r for r in good_roots if r["matched_low_dep_interval"] is not None and r["matched_low_dep_interval"][1] > 0
+        ]
+        matched_nonempty_good = [r for r in good_roots if r["matched_low_dep_interval"] is not None]
+        emptied_good_roots = [
+            r["package"] for r in good_roots if r["matched_low_dep_interval"] is None and r["direct_dep_count"] > 0
+        ]
+        excluded_mismatch_pairs = [
+            f"{r['package']}->{m}" for r in roots for m in r.get("mismatched_deps", [])
+        ]
         unscored_roots = [
             f"{r['package']} [{r['low_dep_interval'][0]}, {r['low_dep_interval'][1]}]"
             for r in roots
             if r.get("score") is None
         ]
-        version_mismatch_count = sum(
-            1
-            for r in roots
-            if r.get("scorecard_version")
-            for d in r.get("dependencies", [])
-            if d.get("scorecard_version") and d["scorecard_version"] != r["scorecard_version"]
-        )
+        version_mismatch_count = len(excluded_mismatch_pairs)
         total_pairs = sum(r.get("direct_dep_count", 0) for r in roots)
         missing_pairs = sum(r.get("missing_score_dep_count", 0) for r in roots)
         ecosystems_out[ecosystem] = {
@@ -309,6 +335,10 @@ def run_pilot() -> tuple[dict[str, Any], str]:
             "good_roots_count": len(good_roots),
             "unscored_roots": unscored_roots,
             "version_mismatch_count": version_mismatch_count,
+            "excluded_mismatch_pairs": excluded_mismatch_pairs,
+            "emptied_good_roots": emptied_good_roots,
+            "matched_good_nonempty_count": len(matched_nonempty_good),
+            "matched_good_with_low_dep_interval": [len(matched_good_best), len(matched_good_worst)],
             "good_roots_with_low_dep_count": len(good_with_low_best),
             "good_roots_with_low_dep_interval": [len(good_with_low_best), len(good_with_low_worst)],
             "total_direct_dep_pairs": total_pairs,
@@ -357,13 +387,29 @@ def run_pilot() -> tuple[dict[str, Any], str]:
             f"| {tot} | {miss}/{tot} ({pct}) |"
         )
 
+    lines += [
+        "",
+        "## Version-Matched Intervals Only (Excluding Scorecard Version Mismatches)",
+        "",
+        "| Ecosystem | Version-Matched Good Roots w/ Low Dep [Best, Worst] | Emptied Good Roots | Excluded Version-Mismatched Pairs |",
+        "| :--- | ---: | :--- | :--- |",
+    ]
+    for eco, edata in ecosystems_out.items():
+        mb, mw = edata["matched_good_with_low_dep_interval"]
+        emptied = ", ".join(edata["emptied_good_roots"]) if edata["emptied_good_roots"] else "none"
+        excl = ", ".join(edata["excluded_mismatch_pairs"]) if edata["excluded_mismatch_pairs"] else "none"
+        lines.append(
+            f"| **{eco}** | [{mb}, {mw}] / {edata['matched_good_nonempty_count']} "
+            f"(was {edata['good_roots_count']}) | {emptied} | {excl} |"
+        )
+
     for eco, edata in ecosystems_out.items():
         lines += [
             "",
             f"## {eco} Roots Summary",
             "",
-            "| Root | Version | Root Score | Snapshot (Date / Ver) | Direct Deps | Low-Dep Interval [Best, Worst] | Missing Score | Crosses Threshold? |",
-            "| :--- | :--- | ---: | :--- | ---: | ---: | ---: | :--- |",
+            "| Root | Version | Root Score | Snapshot (Date / Ver) | Direct Deps | Low-Dep Interval [Best, Worst] | Version-Matched Interval | Excluded (Ver Mismatch) | Missing Score | Crosses Threshold? |",
+            "| :--- | :--- | ---: | :--- | ---: | ---: | ---: | ---: | ---: | :--- |",
         ]
         for r in edata["roots"]:
             score_str = f"{r['score']:.1f}" if r.get("score") is not None else f"N/A ({r['status']})"
@@ -373,10 +419,13 @@ def run_pilot() -> tuple[dict[str, Any], str]:
                 else "-"
             )
             lo, hi = r.get("low_dep_interval", [0, 0])
+            m_int = r.get("matched_low_dep_interval")
+            m_str = f"`[{m_int[0]}, {m_int[1]}]`" if m_int is not None else ("`empty (root unscored)`" if r.get("score") is None else "`empty (all deps mismatched)`")
+            mism_cnt = len(r.get("mismatched_deps", []))
             cross = "Yes (expand first)" if r.get("crosses_threshold") else "No"
             lines.append(
                 f"| `{r['package']}` | `{r.get('version', '?')}` | {score_str} | `{snap}` "
-                f"| {r.get('direct_dep_count', 0)} | `[{lo}, {hi}]` "
+                f"| {r.get('direct_dep_count', 0)} | `[{lo}, {hi}]` | {m_str} | {mism_cnt} "
                 f"| {r.get('missing_score_dep_count', 0)} | {cross} |"
             )
 

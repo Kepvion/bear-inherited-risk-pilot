@@ -1,20 +1,33 @@
 {
-  "run_date": "2026-12-24",
+  "run_date": "2026-12-25",
   "good_root_threshold": 6.0,
   "low_dep_threshold": 5.0,
   "ecosystems": {
     "PyPI": {
       "roots_total": 8,
-      "roots_scored": 7,
-      "good_roots_count": 5,
+      "roots_scored": 6,
+      "good_roots_count": 4,
       "unscored_roots": [
-        "fastapi [0, 3]"
+        "fastapi [0, 3]",
+        "pytest [1, 2]"
       ],
-      "version_mismatch_count": 6,
-      "good_roots_with_low_dep_count": 1,
+      "version_mismatch_count": 4,
+      "excluded_mismatch_pairs": [
+        "requests->charset-normalizer (v5.3.0 vs root v5.7.0)",
+        "requests->idna (v5.3.0 vs root v5.7.0)",
+        "flask->importlib-metadata (v5.6.0 vs root v5.7.0)",
+        "httpx->idna (v5.3.0 vs root v5.7.0)"
+      ],
+      "emptied_good_roots": [],
+      "matched_good_nonempty_count": 4,
+      "matched_good_with_low_dep_interval": [
+        0,
+        2
+      ],
+      "good_roots_with_low_dep_count": 0,
       "good_roots_with_low_dep_interval": [
-        1,
-        3
+        0,
+        2
       ],
       "total_direct_dep_pairs": 34,
       "missing_score_dep_pairs": 6,
@@ -39,6 +52,14 @@
           "low_dep_interval": [
             0,
             0
+          ],
+          "matched_low_dep_interval": [
+            0,
+            0
+          ],
+          "mismatched_deps": [
+            "charset-normalizer (v5.3.0 vs root v5.7.0)",
+            "idna (v5.3.0 vs root v5.7.0)"
           ],
           "crosses_threshold": false,
           "vuln_dep_count": 0,
@@ -123,6 +144,13 @@
           "low_dep_interval": [
             0,
             1
+          ],
+          "matched_low_dep_interval": [
+            0,
+            1
+          ],
+          "mismatched_deps": [
+            "importlib-metadata (v5.6.0 vs root v5.7.0)"
           ],
           "crosses_threshold": true,
           "vuln_dep_count": 0,
@@ -261,6 +289,8 @@
             0,
             3
           ],
+          "matched_low_dep_interval": null,
+          "mismatched_deps": [],
           "crosses_threshold": true,
           "vuln_dep_count": 0,
           "missing_score_dep_count": 3,
@@ -351,7 +381,7 @@
               "version": "1.46.2",
               "repo": "github.com/open-telemetry/opentelemetry-python",
               "score": 7.9,
-              "scorecard_date": "2026-12-24T05:07:05Z",
+              "scorecard_date": "2026-12-24T19:03:28Z",
               "scorecard_version": "v5.5.0",
               "weak_checks": [
                 "Branch-Protection",
@@ -385,6 +415,13 @@
           "low_dep_interval": [
             1,
             1
+          ],
+          "matched_low_dep_interval": [
+            1,
+            1
+          ],
+          "mismatched_deps": [
+            "idna (v5.3.0 vs root v5.7.0)"
           ],
           "crosses_threshold": false,
           "vuln_dep_count": 0,
@@ -463,23 +500,20 @@
           "ecosystem": "PyPI",
           "version": "9.2.0",
           "repo": "github.com/pytest-dev/pytest",
-          "score": 7.9,
-          "scorecard_date": "2026-11-30",
-          "scorecard_version": "v5.7.0",
-          "weak_checks": [
-            "Branch-Protection",
-            "CII-Best-Practices",
-            "Fuzzing",
-            "SAST"
-          ],
+          "score": null,
+          "scorecard_date": null,
+          "scorecard_version": null,
+          "weak_checks": [],
           "osv_vulns": [],
-          "status": "scored",
+          "status": "no_scorecard",
           "direct_dep_count": 7,
           "low_score_dep_count": 1,
           "low_dep_interval": [
             1,
             2
           ],
+          "matched_low_dep_interval": null,
+          "mismatched_deps": [],
           "crosses_threshold": false,
           "vuln_dep_count": 0,
           "missing_score_dep_count": 1,
@@ -622,6 +656,11 @@
             0,
             0
           ],
+          "matched_low_dep_interval": [
+            0,
+            0
+          ],
+          "mismatched_deps": [],
           "crosses_threshold": false,
           "vuln_dep_count": 0,
           "missing_score_dep_count": 0,
@@ -649,6 +688,11 @@
             0,
             1
           ],
+          "matched_low_dep_interval": [
+            0,
+            1
+          ],
+          "mismatched_deps": [],
           "crosses_threshold": true,
           "vuln_dep_count": 0,
           "missing_score_dep_count": 1,
@@ -738,6 +782,11 @@
             0,
             0
           ],
+          "matched_low_dep_interval": [
+            0,
+            0
+          ],
+          "mismatched_deps": [],
           "crosses_threshold": false,
           "vuln_dep_count": 0,
           "missing_score_dep_count": 0,
@@ -768,14 +817,44 @@
         "react [0, 0]",
         "vitest [3, 10]"
       ],
-      "version_mismatch_count": 23,
+      "version_mismatch_count": 22,
+      "excluded_mismatch_pairs": [
+        "express->accepts (v5.2.1 vs root v5.6.0)",
+        "express->body-parser (v5.7.0 vs root v5.6.0)",
+        "express->content-disposition (v5.3.0 vs root v5.6.0)",
+        "express->cookie (v5.0.0 vs root v5.6.0)",
+        "express->cookie-signature (v5.7.0 vs root v5.6.0)",
+        "express->debug (v5.7.0 vs root v5.6.0)",
+        "express->depd (v5.7.0 vs root v5.6.0)",
+        "express->encodeurl (v4.13.1 vs root v5.6.0)",
+        "express->escape-html (v5.7.0 vs root v5.6.0)",
+        "express->etag (v5.0.0 vs root v5.6.0)",
+        "express->finalhandler (v5.7.0 vs root v5.6.0)",
+        "express->fresh (v5.7.0 vs root v5.6.0)",
+        "express->http-errors (v5.3.0 vs root v5.6.0)",
+        "express->merge-descriptors (v5.7.0 vs root v5.6.0)",
+        "express->mime-types (v5.3.0 vs root v5.6.0)",
+        "express->on-finished (v5.7.0 vs root v5.6.0)",
+        "express->parseurl (v5.2.1 vs root v5.6.0)",
+        "express->proxy-addr (v5.3.0 vs root v5.6.0)",
+        "express->range-parser (v5.7.0 vs root v5.6.0)",
+        "express->send (v5.3.0 vs root v5.6.0)",
+        "express->statuses (v5.2.1 vs root v5.6.0)",
+        "express->type-is (v5.2.1 vs root v5.6.0)"
+      ],
+      "emptied_good_roots": [],
+      "matched_good_nonempty_count": 4,
+      "matched_good_with_low_dep_interval": [
+        2,
+        2
+      ],
       "good_roots_with_low_dep_count": 2,
       "good_roots_with_low_dep_interval": [
         2,
         2
       ],
       "total_direct_dep_pairs": 44,
-      "missing_score_dep_pairs": 7,
+      "missing_score_dep_pairs": 8,
       "roots": [
         {
           "package": "express",
@@ -795,11 +874,39 @@
           "low_score_dep_count": 6,
           "low_dep_interval": [
             6,
-            6
+            7
+          ],
+          "matched_low_dep_interval": [
+            1,
+            2
+          ],
+          "mismatched_deps": [
+            "accepts (v5.2.1 vs root v5.6.0)",
+            "body-parser (v5.7.0 vs root v5.6.0)",
+            "content-disposition (v5.3.0 vs root v5.6.0)",
+            "cookie (v5.0.0 vs root v5.6.0)",
+            "cookie-signature (v5.7.0 vs root v5.6.0)",
+            "debug (v5.7.0 vs root v5.6.0)",
+            "depd (v5.7.0 vs root v5.6.0)",
+            "encodeurl (v4.13.1 vs root v5.6.0)",
+            "escape-html (v5.7.0 vs root v5.6.0)",
+            "etag (v5.0.0 vs root v5.6.0)",
+            "finalhandler (v5.7.0 vs root v5.6.0)",
+            "fresh (v5.7.0 vs root v5.6.0)",
+            "http-errors (v5.3.0 vs root v5.6.0)",
+            "merge-descriptors (v5.7.0 vs root v5.6.0)",
+            "mime-types (v5.3.0 vs root v5.6.0)",
+            "on-finished (v5.7.0 vs root v5.6.0)",
+            "parseurl (v5.2.1 vs root v5.6.0)",
+            "proxy-addr (v5.3.0 vs root v5.6.0)",
+            "range-parser (v5.7.0 vs root v5.6.0)",
+            "send (v5.3.0 vs root v5.6.0)",
+            "statuses (v5.2.1 vs root v5.6.0)",
+            "type-is (v5.2.1 vs root v5.6.0)"
           ],
           "crosses_threshold": false,
           "vuln_dep_count": 0,
-          "missing_score_dep_count": 0,
+          "missing_score_dep_count": 1,
           "dependencies": [
             {
               "package": "accepts",
@@ -1270,20 +1377,12 @@
               "package": "vary",
               "version": "2.0.0",
               "repo": "github.com/jshttp/vary",
-              "score": 6.1,
-              "scorecard_date": "2026-12-22T02:40:05Z",
-              "scorecard_version": "v5.7.0",
-              "weak_checks": [
-                "Branch-Protection",
-                "CI-Tests",
-                "CII-Best-Practices",
-                "Code-Review",
-                "Fuzzing",
-                "Maintained",
-                "Vulnerabilities"
-              ],
+              "score": null,
+              "scorecard_date": null,
+              "scorecard_version": null,
+              "weak_checks": [],
               "osv_vulns": [],
-              "status": "scored"
+              "status": "no_scorecard"
             }
           ]
         },
@@ -1311,6 +1410,11 @@
             0,
             0
           ],
+          "matched_low_dep_interval": [
+            0,
+            0
+          ],
+          "mismatched_deps": [],
           "crosses_threshold": false,
           "vuln_dep_count": 0,
           "missing_score_dep_count": 0,
@@ -1337,6 +1441,11 @@
             2,
             2
           ],
+          "matched_low_dep_interval": [
+            2,
+            2
+          ],
+          "mismatched_deps": [],
           "crosses_threshold": false,
           "vuln_dep_count": 0,
           "missing_score_dep_count": 0,
@@ -1427,6 +1536,11 @@
             0,
             0
           ],
+          "matched_low_dep_interval": [
+            0,
+            0
+          ],
+          "mismatched_deps": [],
           "crosses_threshold": false,
           "vuln_dep_count": 0,
           "missing_score_dep_count": 0,
@@ -1453,6 +1567,11 @@
             0,
             0
           ],
+          "matched_low_dep_interval": [
+            0,
+            0
+          ],
+          "mismatched_deps": [],
           "crosses_threshold": false,
           "vuln_dep_count": 0,
           "missing_score_dep_count": 0,
@@ -1475,6 +1594,8 @@
             0,
             0
           ],
+          "matched_low_dep_interval": null,
+          "mismatched_deps": [],
           "crosses_threshold": false,
           "vuln_dep_count": 0,
           "missing_score_dep_count": 0,
@@ -1503,6 +1624,11 @@
             0,
             0
           ],
+          "matched_low_dep_interval": [
+            0,
+            0
+          ],
+          "mismatched_deps": [],
           "crosses_threshold": false,
           "vuln_dep_count": 0,
           "missing_score_dep_count": 0,
@@ -1525,6 +1651,8 @@
             3,
             10
           ],
+          "matched_low_dep_interval": null,
+          "mismatched_deps": [],
           "crosses_threshold": false,
           "vuln_dep_count": 0,
           "missing_score_dep_count": 7,
@@ -1719,23 +1847,23 @@
   "top_weak_checks": [
     [
       "CII-Best-Practices",
-      74
+      72
     ],
     [
       "Fuzzing",
-      53
+      51
     ],
     [
       "Branch-Protection",
-      50
+      48
     ],
     [
       "SAST",
-      44
+      43
     ],
     [
       "Code-Review",
-      33
+      32
     ],
     [
       "Pinned-Dependencies",
@@ -1743,7 +1871,7 @@
     ],
     [
       "Maintained",
-      28
+      27
     ],
     [
       "Token-Permissions",
@@ -1755,7 +1883,7 @@
     ],
     [
       "CI-Tests",
-      11
+      10
     ]
   ],
   "repeated_low_deps": []
