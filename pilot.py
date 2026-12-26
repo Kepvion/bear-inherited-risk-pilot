@@ -152,32 +152,55 @@ def parse_pypi_direct_deps(requires_dist: list[str] | None) -> list[str]:
     return out
 
 
+def _run_scorecard_cli(scorecard_bin: str, repo: str, timeout_s: int) -> tuple[dict[str, Any] | None, str | None]:
+    try:
+        proc = subprocess.run(
+            [scorecard_bin, f"--repo=https://{repo}", "--format=json"],
+            capture_output=True,
+            text=True,
+            timeout=timeout_s,
+        )
+    except subprocess.TimeoutExpired:
+        return None, "timeout"
+    except OSError:
+        return None, "os_error"
+    if proc.returncode != 0 or not proc.stdout:
+        return None, "cli_error"
+    try:
+        data = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return None, "invalid_json"
+    if not isinstance(data, dict) or "score" not in data:
+        return None, "no_scorecard"
+    return data, None
+
+
 def fetch_scorecard(
     repo: str | None,
     cache: dict[str, dict[str, Any] | None],
     scorecard_bin: str | None = None,
+    scorecard_timeout: int = 240,
 ) -> dict[str, Any] | None:
     if not repo:
         return None
     if repo in cache:
         return cache[repo]
+    err_reason = "no_scorecard"
     if scorecard_bin:
-        try:
-            proc = subprocess.run(
-                [scorecard_bin, f"--repo=https://{repo}", "--format=json"],
-                capture_output=True,
-                text=True,
-                timeout=90,
-            )
-            data = json.loads(proc.stdout) if proc.returncode == 0 and proc.stdout else None
-        except (OSError, subprocess.SubprocessError, json.JSONDecodeError):
-            data = None
+        data, err = _run_scorecard_cli(scorecard_bin, repo, scorecard_timeout)
+        if data is None and err in ("timeout", "cli_error"):
+            retry_timeout = max(scorecard_timeout, 300)
+            print(f"  Retrying {repo} ({err}) with {retry_timeout}s timeout ...")
+            data, err = _run_scorecard_cli(scorecard_bin, repo, retry_timeout)
+        if err:
+            err_reason = err
     else:
         data = fetch_json(f"https://api.securityscorecards.dev/projects/{repo}")
         time.sleep(0.08)
     if not data or "score" not in data:
-        cache[repo] = None
-        return None
+        res = {"_error": err_reason}
+        cache[repo] = res
+        return res
     checks = data.get("checks") or []
     weak_checks = [c["name"] for c in checks if isinstance(c.get("score"), (int, float)) and 0 <= c["score"] < 5]
     result = {
@@ -201,7 +224,7 @@ def fetch_osv_ids(package: str, version: str, ecosystem: str) -> list[str]:
     return [v.get("id", "UNKNOWN") for v in (data.get("vulns") or [])]
 
 
-def run_pilot(scorecard_bin: str | None = None) -> tuple[dict[str, Any], str]:
+def run_pilot(scorecard_bin: str | None = None, scorecard_timeout: int = 240) -> tuple[dict[str, Any], str]:
     run_date = dt.date.today().isoformat()
     pkg_cache: dict[tuple[str, str], dict[str, Any] | None] = {}
     scorecard_cache: dict[str, dict[str, Any] | None] = {}
@@ -242,7 +265,9 @@ def run_pilot(scorecard_bin: str | None = None) -> tuple[dict[str, Any], str]:
                 roots.append({"package": root_name, "ecosystem": ecosystem, "status": "registry_missing"})
                 continue
             version, repo, dep_names = parsed
-            sc = fetch_scorecard(repo, scorecard_cache, scorecard_bin=scorecard_bin)
+            sc_raw = fetch_scorecard(repo, scorecard_cache, scorecard_bin=scorecard_bin, scorecard_timeout=scorecard_timeout)
+            sc = sc_raw if (sc_raw and "score" in sc_raw) else None
+            sc_err = sc_raw.get("_error", "no_scorecard") if (sc_raw and "_error" in sc_raw) else "no_scorecard"
             vulns = fetch_osv_ids(root_name, version, ecosystem)
             if sc:
                 for chk in sc["weak_checks"]:
@@ -255,7 +280,9 @@ def run_pilot(scorecard_bin: str | None = None) -> tuple[dict[str, Any], str]:
                     deps.append({"package": dep, "status": "registry_missing"})
                     continue
                 dver, drepo, _ = dparsed
-                dsc = fetch_scorecard(drepo, scorecard_cache, scorecard_bin=scorecard_bin)
+                dsc_raw = fetch_scorecard(drepo, scorecard_cache, scorecard_bin=scorecard_bin, scorecard_timeout=scorecard_timeout)
+                dsc = dsc_raw if (dsc_raw and "score" in dsc_raw) else None
+                dsc_err = dsc_raw.get("_error", "no_scorecard") if (dsc_raw and "_error" in dsc_raw) else "no_scorecard"
                 dvulns = fetch_osv_ids(dep, dver, ecosystem)
                 if dsc:
                     for chk in dsc["weak_checks"]:
@@ -272,7 +299,7 @@ def run_pilot(scorecard_bin: str | None = None) -> tuple[dict[str, Any], str]:
                         "scorecard_version": dsc["scorecard_version"] if dsc else None,
                         "weak_checks": dsc["weak_checks"] if dsc else [],
                         "osv_vulns": dvulns,
-                        "status": "scored" if dsc else ("no_repo_mapping" if not drepo else "no_scorecard"),
+                        "status": "scored" if dsc else ("no_repo_mapping" if not drepo else dsc_err),
                     }
                 )
 
@@ -309,7 +336,7 @@ def run_pilot(scorecard_bin: str | None = None) -> tuple[dict[str, Any], str]:
                     "scorecard_version": r_ver,
                     "weak_checks": sc["weak_checks"] if sc else [],
                     "osv_vulns": vulns,
-                    "status": "scored" if sc else ("no_repo_mapping" if not repo else "no_scorecard"),
+                    "status": "scored" if sc else ("no_repo_mapping" if not repo else sc_err),
                     "direct_dep_count": len(deps),
                     "low_score_dep_count": best_low,
                     "low_dep_interval": [best_low, worst_low],
@@ -534,10 +561,16 @@ def main() -> None:
         default=None,
         help="Path to a local pinned `scorecard` CLI binary to score all repos under one version",
     )
+    parser.add_argument(
+        "--scorecard-timeout",
+        type=int,
+        default=240,
+        help="Timeout in seconds per repo when using --scorecard-bin (default: 240; retries once at >=300s)",
+    )
     args = parser.parse_args()
 
     out_dir = Path(__file__).parent
-    summary, report = run_pilot(scorecard_bin=args.scorecard_bin)
+    summary, report = run_pilot(scorecard_bin=args.scorecard_bin, scorecard_timeout=args.scorecard_timeout)
     (out_dir / "results.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     (out_dir / "REPORT.md").write_text(report, encoding="utf-8")
     print("\nWrote results.json and REPORT.md")

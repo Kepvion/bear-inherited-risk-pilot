@@ -28,7 +28,7 @@ jobs:
         env:
           GITHUB_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python3 pilot.py --scorecard-bin ./scorecard
+          python3 pilot.py --scorecard-bin ./scorecard --scorecard-timeout 240
 
       - name: Commit rescored REPORT.md and results.json
         run: |
