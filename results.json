@@ -1,5 +1,6 @@
 {
-  "run_date": "2026-12-25",
+  "run_date": "2026-12-26",
+  "scorecard_source": "OpenSSF Scorecard REST API (`api.securityscorecards.dev` cached snapshots; pass `--scorecard-bin` to pin one local CLI version)",
   "good_root_threshold": 6.0,
   "low_dep_threshold": 5.0,
   "ecosystems": {
@@ -97,7 +98,7 @@
               "version": "2.8.1",
               "repo": "github.com/urllib3/urllib3",
               "score": 8.8,
-              "scorecard_date": "2026-12-20T04:42:14Z",
+              "scorecard_date": "2026-12-25T14:56:31Z",
               "scorecard_version": "v5.7.0",
               "weak_checks": [
                 "Signed-Releases"
@@ -275,7 +276,7 @@
         {
           "package": "fastapi",
           "ecosystem": "PyPI",
-          "version": "0.168.4",
+          "version": "0.168.5",
           "repo": "github.com/fastapi/fastapi",
           "score": null,
           "scorecard_date": null,
@@ -381,7 +382,7 @@
               "version": "1.46.2",
               "repo": "github.com/open-telemetry/opentelemetry-python",
               "score": 7.9,
-              "scorecard_date": "2026-12-24T19:03:28Z",
+              "scorecard_date": "2026-12-25T16:38:32Z",
               "scorecard_version": "v5.5.0",
               "weak_checks": [
                 "Branch-Protection",
@@ -845,7 +846,7 @@
       "emptied_good_roots": [],
       "matched_good_nonempty_count": 4,
       "matched_good_with_low_dep_interval": [
-        2,
+        1,
         2
       ],
       "good_roots_with_low_dep_count": 2,
@@ -854,7 +855,7 @@
         2
       ],
       "total_direct_dep_pairs": 44,
-      "missing_score_dep_pairs": 8,
+      "missing_score_dep_pairs": 9,
       "roots": [
         {
           "package": "express",
@@ -871,13 +872,13 @@
           "osv_vulns": [],
           "status": "scored",
           "direct_dep_count": 28,
-          "low_score_dep_count": 6,
+          "low_score_dep_count": 5,
           "low_dep_interval": [
-            6,
+            5,
             7
           ],
           "matched_low_dep_interval": [
-            1,
+            0,
             2
           ],
           "mismatched_deps": [
@@ -906,7 +907,7 @@
           ],
           "crosses_threshold": false,
           "vuln_dep_count": 0,
-          "missing_score_dep_count": 1,
+          "missing_score_dep_count": 2,
           "dependencies": [
             {
               "package": "accepts",
@@ -1209,21 +1210,12 @@
               "package": "once",
               "version": "1.4.0",
               "repo": "github.com/isaacs/once",
-              "score": 3.6,
-              "scorecard_date": "2026-11-09",
-              "scorecard_version": "v5.6.0",
-              "weak_checks": [
-                "Branch-Protection",
-                "CII-Best-Practices",
-                "Code-Review",
-                "Fuzzing",
-                "Maintained",
-                "Pinned-Dependencies",
-                "SAST",
-                "Token-Permissions"
-              ],
+              "score": null,
+              "scorecard_date": null,
+              "scorecard_version": null,
+              "weak_checks": [],
               "osv_vulns": [],
-              "status": "scored"
+              "status": "no_scorecard"
             },
             {
               "package": "parseurl",
@@ -1847,35 +1839,35 @@
   "top_weak_checks": [
     [
       "CII-Best-Practices",
-      72
+      71
     ],
     [
       "Fuzzing",
-      51
+      50
     ],
     [
       "Branch-Protection",
-      48
+      47
     ],
     [
       "SAST",
-      43
+      42
     ],
     [
       "Code-Review",
-      32
+      31
     ],
     [
       "Pinned-Dependencies",
-      30
+      29
     ],
     [
       "Maintained",
-      27
+      26
     ],
     [
       "Token-Permissions",
-      24
+      23
     ],
     [
       "Security-Policy",

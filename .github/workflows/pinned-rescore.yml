@@ -1,0 +1,43 @@
+name: Pinned Scorecard Rescore (v5.7.0)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rescore:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download pinned OpenSSF Scorecard v5.7.0
+        run: |
+          curl -sSL https://github.com/ossf/scorecard/releases/download/v5.7.0/scorecard_5.7.0_linux_amd64.tar.gz -o scorecard.tar.gz
+          tar -xzf scorecard.tar.gz
+          chmod +x scorecard
+
+      - name: Run pilot with pinned Scorecard v5.7.0
+        env:
+          GITHUB_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 pilot.py --scorecard-bin ./scorecard
+
+      - name: Commit rescored REPORT.md and results.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add REPORT.md results.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Rescore pilot under pinned OpenSSF Scorecard v5.7.0"
+            git push
+          fi

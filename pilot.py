@@ -12,6 +12,7 @@ Outputs:
 
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import json
 import re
@@ -151,13 +152,29 @@ def parse_pypi_direct_deps(requires_dist: list[str] | None) -> list[str]:
     return out
 
 
-def fetch_scorecard(repo: str | None, cache: dict[str, dict[str, Any] | None]) -> dict[str, Any] | None:
+def fetch_scorecard(
+    repo: str | None,
+    cache: dict[str, dict[str, Any] | None],
+    scorecard_bin: str | None = None,
+) -> dict[str, Any] | None:
     if not repo:
         return None
     if repo in cache:
         return cache[repo]
-    data = fetch_json(f"https://api.securityscorecards.dev/projects/{repo}")
-    time.sleep(0.08)
+    if scorecard_bin:
+        try:
+            proc = subprocess.run(
+                [scorecard_bin, f"--repo=https://{repo}", "--format=json"],
+                capture_output=True,
+                text=True,
+                timeout=90,
+            )
+            data = json.loads(proc.stdout) if proc.returncode == 0 and proc.stdout else None
+        except (OSError, subprocess.SubprocessError, json.JSONDecodeError):
+            data = None
+    else:
+        data = fetch_json(f"https://api.securityscorecards.dev/projects/{repo}")
+        time.sleep(0.08)
     if not data or "score" not in data:
         cache[repo] = None
         return None
@@ -184,7 +201,7 @@ def fetch_osv_ids(package: str, version: str, ecosystem: str) -> list[str]:
     return [v.get("id", "UNKNOWN") for v in (data.get("vulns") or [])]
 
 
-def run_pilot() -> tuple[dict[str, Any], str]:
+def run_pilot(scorecard_bin: str | None = None) -> tuple[dict[str, Any], str]:
     run_date = dt.date.today().isoformat()
     pkg_cache: dict[tuple[str, str], dict[str, Any] | None] = {}
     scorecard_cache: dict[str, dict[str, Any] | None] = {}
@@ -225,7 +242,7 @@ def run_pilot() -> tuple[dict[str, Any], str]:
                 roots.append({"package": root_name, "ecosystem": ecosystem, "status": "registry_missing"})
                 continue
             version, repo, dep_names = parsed
-            sc = fetch_scorecard(repo, scorecard_cache)
+            sc = fetch_scorecard(repo, scorecard_cache, scorecard_bin=scorecard_bin)
             vulns = fetch_osv_ids(root_name, version, ecosystem)
             if sc:
                 for chk in sc["weak_checks"]:
@@ -238,7 +255,7 @@ def run_pilot() -> tuple[dict[str, Any], str]:
                     deps.append({"package": dep, "status": "registry_missing"})
                     continue
                 dver, drepo, _ = dparsed
-                dsc = fetch_scorecard(drepo, scorecard_cache)
+                dsc = fetch_scorecard(drepo, scorecard_cache, scorecard_bin=scorecard_bin)
                 dvulns = fetch_osv_ids(dep, dver, ecosystem)
                 if dsc:
                     for chk in dsc["weak_checks"]:
@@ -352,8 +369,15 @@ def run_pilot() -> tuple[dict[str, Any], str]:
         key=lambda kv: (-len(kv[1]), kv[0]),
     )
 
+    scorecard_source = (
+        f"Local Scorecard CLI (`{scorecard_bin}` — single pinned version)"
+        if scorecard_bin
+        else "OpenSSF Scorecard REST API (`api.securityscorecards.dev` cached snapshots; pass `--scorecard-bin` to pin one local CLI version)"
+    )
+
     summary = {
         "run_date": run_date,
+        "scorecard_source": scorecard_source,
         "good_root_threshold": GOOD_ROOT_THRESHOLD,
         "low_dep_threshold": LOW_SCORE_THRESHOLD,
         "ecosystems": ecosystems_out,
@@ -367,7 +391,8 @@ def run_pilot() -> tuple[dict[str, Any], str]:
         f"- **Run date:** {run_date}",
         "- **Sample:** 8 popular PyPI roots + 8 popular npm roots (latest release, depth 1 runtime deps)",
         f"- **Thresholds used:** good root >= `{GOOD_ROOT_THRESHOLD}`, low-scoring dependency < `{LOW_SCORE_THRESHOLD}`",
-        "- **Data sources:** PyPI JSON API, npm Registry API, OpenSSF Scorecard REST API (`api.securityscorecards.dev`), OSV REST API (`api.osv.dev`)",
+        f"- **Scorecard source:** {scorecard_source}",
+        "- **Other data sources:** PyPI JSON API, npm Registry API, OSV REST API (`api.osv.dev`)",
         "",
         "## Ecosystem Comparison (PyPI vs npm)",
         "",
@@ -503,8 +528,16 @@ def run_pilot() -> tuple[dict[str, Any], str]:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="BEAR inherited supply-chain risk mini-pilot")
+    parser.add_argument(
+        "--scorecard-bin",
+        default=None,
+        help="Path to a local pinned `scorecard` CLI binary to score all repos under one version",
+    )
+    args = parser.parse_args()
+
     out_dir = Path(__file__).parent
-    summary, report = run_pilot()
+    summary, report = run_pilot(scorecard_bin=args.scorecard_bin)
     (out_dir / "results.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     (out_dir / "REPORT.md").write_text(report, encoding="utf-8")
     print("\nWrote results.json and REPORT.md")
