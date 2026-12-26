@@ -152,7 +152,7 @@ def parse_pypi_direct_deps(requires_dist: list[str] | None) -> list[str]:
     return out
 
 
-def _run_scorecard_cli(scorecard_bin: str, repo: str, timeout_s: int) -> tuple[dict[str, Any] | None, str | None]:
+def _run_scorecard_cli(scorecard_bin: str, repo: str, timeout_s: int) -> tuple[dict[str, Any] | None, str | None, str | None]:
     try:
         proc = subprocess.run(
             [scorecard_bin, f"--repo=https://{repo}", "--format=json"],
@@ -161,18 +161,20 @@ def _run_scorecard_cli(scorecard_bin: str, repo: str, timeout_s: int) -> tuple[d
             timeout=timeout_s,
         )
     except subprocess.TimeoutExpired:
-        return None, "timeout"
-    except OSError:
-        return None, "os_error"
+        return None, "timeout", f"exceeded {timeout_s}s"
+    except OSError as exc:
+        return None, "os_error", str(exc)[:120]
     if proc.returncode != 0 or not proc.stdout:
-        return None, "cli_error"
+        stderr_lines = [ln.strip() for ln in (proc.stderr or "").splitlines() if ln.strip()]
+        detail = stderr_lines[-1][:120] if stderr_lines else f"exit code {proc.returncode}"
+        return None, "cli_error", detail
     try:
         data = json.loads(proc.stdout)
-    except json.JSONDecodeError:
-        return None, "invalid_json"
+    except json.JSONDecodeError as exc:
+        return None, "invalid_json", str(exc)[:120]
     if not isinstance(data, dict) or "score" not in data:
-        return None, "no_scorecard"
-    return data, None
+        return None, "no_scorecard", "missing score field"
+    return data, None, None
 
 
 def fetch_scorecard(
@@ -186,19 +188,21 @@ def fetch_scorecard(
     if repo in cache:
         return cache[repo]
     err_reason = "no_scorecard"
+    err_detail: str | None = None
     if scorecard_bin:
-        data, err = _run_scorecard_cli(scorecard_bin, repo, scorecard_timeout)
-        if data is None and err in ("timeout", "cli_error"):
+        data, err, detail = _run_scorecard_cli(scorecard_bin, repo, scorecard_timeout)
+        if data is None and err == "timeout":
             retry_timeout = max(scorecard_timeout, 300)
-            print(f"  Retrying {repo} ({err}) with {retry_timeout}s timeout ...")
-            data, err = _run_scorecard_cli(scorecard_bin, repo, retry_timeout)
+            print(f"  Retrying {repo} (timeout) with {retry_timeout}s timeout ...")
+            data, err, detail = _run_scorecard_cli(scorecard_bin, repo, retry_timeout)
         if err:
             err_reason = err
+            err_detail = detail
     else:
         data = fetch_json(f"https://api.securityscorecards.dev/projects/{repo}")
         time.sleep(0.08)
     if not data or "score" not in data:
-        res = {"_error": err_reason}
+        res = {"_error": err_reason, "_detail": err_detail}
         cache[repo] = res
         return res
     checks = data.get("checks") or []
@@ -268,6 +272,7 @@ def run_pilot(scorecard_bin: str | None = None, scorecard_timeout: int = 240) ->
             sc_raw = fetch_scorecard(repo, scorecard_cache, scorecard_bin=scorecard_bin, scorecard_timeout=scorecard_timeout)
             sc = sc_raw if (sc_raw and "score" in sc_raw) else None
             sc_err = sc_raw.get("_error", "no_scorecard") if (sc_raw and "_error" in sc_raw) else "no_scorecard"
+            sc_detail = sc_raw.get("_detail") if (sc_raw and "_error" in sc_raw) else None
             vulns = fetch_osv_ids(root_name, version, ecosystem)
             if sc:
                 for chk in sc["weak_checks"]:
@@ -283,6 +288,7 @@ def run_pilot(scorecard_bin: str | None = None, scorecard_timeout: int = 240) ->
                 dsc_raw = fetch_scorecard(drepo, scorecard_cache, scorecard_bin=scorecard_bin, scorecard_timeout=scorecard_timeout)
                 dsc = dsc_raw if (dsc_raw and "score" in dsc_raw) else None
                 dsc_err = dsc_raw.get("_error", "no_scorecard") if (dsc_raw and "_error" in dsc_raw) else "no_scorecard"
+                dsc_detail = dsc_raw.get("_detail") if (dsc_raw and "_error" in dsc_raw) else None
                 dvulns = fetch_osv_ids(dep, dver, ecosystem)
                 if dsc:
                     for chk in dsc["weak_checks"]:
@@ -300,6 +306,7 @@ def run_pilot(scorecard_bin: str | None = None, scorecard_timeout: int = 240) ->
                         "weak_checks": dsc["weak_checks"] if dsc else [],
                         "osv_vulns": dvulns,
                         "status": "scored" if dsc else ("no_repo_mapping" if not drepo else dsc_err),
+                        "scorecard_error": None if dsc else dsc_detail,
                     }
                 )
 
@@ -337,6 +344,7 @@ def run_pilot(scorecard_bin: str | None = None, scorecard_timeout: int = 240) ->
                     "weak_checks": sc["weak_checks"] if sc else [],
                     "osv_vulns": vulns,
                     "status": "scored" if sc else ("no_repo_mapping" if not repo else sc_err),
+                    "scorecard_error": None if sc else sc_detail,
                     "direct_dep_count": len(deps),
                     "low_score_dep_count": best_low,
                     "low_dep_interval": [best_low, worst_low],
@@ -432,10 +440,12 @@ def run_pilot(scorecard_bin: str | None = None, scorecard_timeout: int = 240) ->
         pct = f"{(miss / tot * 100):.0f}%" if tot else "0%"
         b, w = edata["good_roots_with_low_dep_interval"]
         unscored_str = ", ".join(edata["unscored_roots"]) if edata["unscored_roots"] else "none"
+        unscored_cnt = len(edata["unscored_roots"])
+        denom_suffix = f" (+{unscored_cnt} unscored)" if unscored_cnt else ""
         lines.append(
             f"| **{eco}** | {edata['roots_scored']}/{edata['roots_total']} "
             f"| {unscored_str} "
-            f"| [{b}, {w}] / {edata['good_roots_count']} "
+            f"| [{b}, {w}] / {edata['good_roots_count']} scored{denom_suffix} "
             f"| {tot} | {miss}/{tot} ({pct}) |"
         )
 
@@ -450,8 +460,10 @@ def run_pilot(scorecard_bin: str | None = None, scorecard_timeout: int = 240) ->
         mb, mw = edata["matched_good_with_low_dep_interval"]
         emptied = ", ".join(edata["emptied_good_roots"]) if edata["emptied_good_roots"] else "none"
         excl = ", ".join(edata["excluded_mismatch_pairs"]) if edata["excluded_mismatch_pairs"] else "none"
+        unscored_cnt = len(edata["unscored_roots"])
+        denom_suffix = f" (+{unscored_cnt} unscored)" if unscored_cnt else ""
         lines.append(
-            f"| **{eco}** | [{mb}, {mw}] / {edata['matched_good_nonempty_count']} "
+            f"| **{eco}** | [{mb}, {mw}] / {edata['matched_good_nonempty_count']} scored{denom_suffix} "
             f"(was {edata['good_roots_count']}) | {emptied} | {excl} |"
         )
 
@@ -464,7 +476,8 @@ def run_pilot(scorecard_bin: str | None = None, scorecard_timeout: int = 240) ->
             "| :--- | :--- | ---: | :--- | ---: | ---: | ---: | ---: | ---: | :--- |",
         ]
         for r in edata["roots"]:
-            score_str = f"{r['score']:.1f}" if r.get("score") is not None else f"N/A ({r['status']})"
+            err_note = f": `{r['scorecard_error']}`" if r.get("scorecard_error") else ""
+            score_str = f"{r['score']:.1f}" if r.get("score") is not None else f"N/A ({r['status']}{err_note})"
             snap = (
                 f"{r['scorecard_date']} / {r.get('scorecard_version') or '?'}"
                 if r.get("scorecard_date")
@@ -539,6 +552,30 @@ def run_pilot(scorecard_bin: str | None = None, scorecard_timeout: int = 240) ->
         f"**Scorecard version mismatches across all scored root-dependency pairs:** {total_mismatches} "
         + ", ".join(f"({eco}: {edata['version_mismatch_count']})" for eco, edata in ecosystems_out.items())
     )
+
+    lines += [
+        "",
+        "## Missing Scorecard Breakdown",
+        "",
+        "| Ecosystem | Package | Role | Status | Detail |",
+        "| :--- | :--- | :--- | :--- | :--- |",
+    ]
+    missing_rows = 0
+    for eco, edata in ecosystems_out.items():
+        for r in edata["roots"]:
+            if r.get("score") is None:
+                missing_rows += 1
+                lines.append(
+                    f"| {eco} | `{r['package']}` | root | `{r['status']}` | {r.get('scorecard_error') or '-'} |"
+                )
+            for d in r.get("dependencies", []):
+                if d.get("score") is None:
+                    missing_rows += 1
+                    lines.append(
+                        f"| {eco} | `{d['package']}` | dep of `{r['package']}` | `{d['status']}` | {d.get('scorecard_error') or '-'} |"
+                    )
+    if missing_rows == 0:
+        lines.append("| - | (none) | - | - | - |")
 
     lines += [
         "",
